@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT Dashboard | Maintenance Performance MFG.5</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #06b6d4, #ec4899);
+      border-radius: 9999px;
+    }
+
+    .vibrant-bg {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(236, 72, 153, 0.2), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(6, 182, 212, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.14), transparent 45%),
+        #090d16;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .kpi-green {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.08));
+      border: 2px solid #10b981;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+    }
+    .kpi-yellow {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.08));
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+    }
+    .kpi-red {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.26), rgba(220, 38, 38, 0.08));
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+    }
+    .kpi-empty {
+      background: linear-gradient(135deg, rgba(100, 116, 139, 0.18), rgba(30, 41, 59, 0.15));
+      border: 2px dashed #64748b;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+    .pulse-soft {
+      animation: pulseSoft 2.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="vibrant-bg min-h-screen text-slate-100 antialiased selection:bg-fuchsia-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. LOGIN SCREEN (7-DIGIT EMPLOYEE ID + 3-ATTEMPT LOCKOUT + ADMIN)     -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-8 shadow-2xl border border-cyan-400/35 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-400"></div>
+
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-fuchsia-600 shadow-lg shadow-fuchsia-500/30 mb-3">
+          <i class="fa-solid fa-industry text-3xl text-white"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-300 bg-clip-text text-transparent">
+          MT DASHBOARD MFG.5
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">ระบบติดตามประสิทธิภาพแผนกซ่อมบำรุง (Maintenance Dept.)</p>
+        <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Google Sheet: chumphon.jokho77@gmail.com
+        </div>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300 mb-1.5">
+            <i class="fa-solid fa-id-badge mr-1"></i> User Name (รหัสพนักงานตัวเลข 7 หลัก)
+          </label>
+          <input
+            type="text"
+            id="login-emp-id"
+            maxlength="7"
+            inputmode="numeric"
+            placeholder="กรอกรหัสพนักงาน 7 หลัก (เช่น 1000001 หรือ 9999999)"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 outline-none text-white font-mono text-lg tracking-widest transition"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-fuchsia-300 mb-1.5">
+            <i class="fa-solid fa-lock mr-1"></i> Password
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="login-password"
+              placeholder="กรอกรหัสผ่านของท่าน"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-400/30 outline-none text-white text-lg tracking-widest transition"
+              required
+            />
+            <button type="button" id="toggle-pwd-btn" aria-label="แสดงหรือซ่อนรหัสผ่าน" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-alert-box" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 hover:from-cyan-400 hover:to-fuchsia-500 shadow-lg shadow-cyan-500/25 transition transform active:scale-[0.98] flex items-center justify-center gap-2 text-base"
+        >
+          <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ MT Dashboard
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
+        <div class="flex items-center justify-between">
+          <span><i class="fa-solid fa-shield-halved text-amber-400 mr-1"></i> กรอกผิด 3 ครั้ง ล็อกทันที</span>
+          <button type="button" onclick="resetAdminCredentials()" class="text-amber-300 hover:text-amber-200 underline font-semibold">
+            รีเซ็ตบัญชี Admin
+          </button>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 text-[11px] text-slate-400">
+          <i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> หากลืมรหัสผ่านหรือบัญชีถูกล็อก กรุณาติดต่อผู้ดูแลระบบ (Admin) แผนก Maintenance
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN WEB APPLICATION (LEFT SIDEBAR + RIGHT DASHBOARD)              -->
+  <!-- ===================================================================== -->
+  <div id="app-container" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden flex items-center justify-between p-3 bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-fuchsia-600 flex items-center justify-center">
+          <i class="fa-solid fa-gears text-white"></i>
+        </div>
+        <div>
+          <div class="font-bold text-sm text-white">MT Dashboard MFG.5</div>
+          <div class="text-[10px] text-cyan-400">chumphon.jokho77@gmail.com</div>
+        </div>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="เปิดเมนูด้านข้าง" class="p-2.5 rounded-xl bg-slate-800 text-cyan-300 border border-slate-700">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LEFT SIDEBAR CONTROL PANEL                                          -->
+    <!-- =================================================================== -->
+    <aside id="left-sidebar" class="hidden lg:flex flex-col w-full lg:w-80 xl:w-[335px] bg-slate-950/95 border-r border-slate-800/90 p-4 gap-4 shrink-0 z-20 overflow-y-auto lg:max-h-screen lg:sticky lg:top-0">
+      <!-- Brand Header -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-r from-cyan-600/20 via-fuchsia-600/20 to-amber-500/20 border border-cyan-400/30 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-fuchsia-500/30 shrink-0">
+            <i class="fa-solid fa-microchip text-xl text-white"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base tracking-wide text-white leading-tight">MT DASHBOARD</h2>
+            <p class="text-xs font-semibold text-amber-300">โรงงาน MFG.5 • Maintenance</p>
+          </div>
+        </div>
+        <button type="button" id="close-mobile-menu-btn" onclick="closeMobileMenu()" class="lg:hidden p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Year & Month Selectors (2026 - 2030) -->
+      <div class="glass-card rounded-2xl p-3.5 border border-fuchsia-500/30 space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">
+              <i class="fa-solid fa-calendar-days mr-1"></i> เลือกปี (2026 - 2030)
+            </span>
+            <span id="sidebar-year-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 font-mono">2026</span>
+          </div>
+          <div id="year-selector-grid" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+              <i class="fa-solid fa-calendar-week mr-1"></i> เลือกเดือนแสดงกราฟ
+            </span>
+            <span id="sidebar-month-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">ทั้งปี (ALL)</span>
+          </div>
+          <div id="month-selector-grid" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 9 Maintenance KPI Categories -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center justify-between">
+          <span><i class="fa-solid fa-chart-line text-cyan-400 mr-1"></i> หมวดหมู่ KPI หลัก (9 ตัวชี้วัด)</span>
+          <span class="text-[10px] text-fuchsia-400">คลิกดูกราฟ</span>
+        </div>
+        <div id="kpi-menu-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- 3 Special Action Buttons -->
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1"></i> เมนูปฏิบัติการ & กิจกรรม
+        </div>
+
+        <button type="button" onclick="switchMainView('training')" class="w-full p-3 rounded-xl font-bold text-left text-xs flex items-center justify-between bg-gradient-to-r from-emerald-600/30 to-teal-600/20 hover:from-emerald-500/40 hover:to-teal-500/30 border border-emerald-400/40 text-emerald-200 transition shadow-md">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-bold"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span>อบรมพนักงาน (Training)</span>
+          </span>
+          <i class="fa-solid fa-chevron-right text-emerald-400"></i>
+        </button>
+
+        <button type="button" onclick="switchMainView('component')" class="w-full p-3 rounded-xl font-bold text-left text-xs flex items-center justify-between bg-gradient-to-r from-blue-600/30 to-indigo-600/20 hover:from-blue-500/40 hover:to-indigo-500/30 border border-blue-400/40 text-blue-200 transition shadow-md">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-blue-500 text-white flex items-center justify-center font-bold"><i class="fa-solid fa-cubes"></i></span>
+            <span>Show Component เครื่องจักร</span>
+          </span>
+          <i class="fa-solid fa-chevron-right text-blue-400"></i>
+        </button>
+
+        <button type="button" onclick="switchMainView('game')" class="w-full p-3 rounded-xl font-bold text-left text-xs flex items-center justify-between bg-gradient-to-r from-fuchsia-600/40 via-pink-600/30 to-amber-500/30 hover:from-fuchsia-500/50 hover:to-amber-500/40 border border-fuchsia-400/60 text-white transition shadow-lg shadow-fuchsia-500/20 pulse-soft">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-tr from-fuchsia-500 to-amber-400 text-slate-950 flex items-center justify-center font-bold"><i class="fa-solid fa-gamepad"></i></span>
+            <span>เล่นเกมจับผิดรูปภาพเครื่องจักร</span>
+          </span>
+          <span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-400 text-slate-950 font-extrabold">PLAY</span>
+        </button>
+
+        <a
+          href="file:///C:/Users/pe_mfg5/Downloads/zero_bd_machines_plan_2026_2030_mt_dashboard%20V6.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="closeMobileMenu(); showToast('กำลังเปิดหน้า Zero BD Machines Plan 2026-2030 V6...', 'info');"
+          class="w-full p-3 rounded-xl font-bold text-left text-xs flex items-center justify-between bg-gradient-to-r from-amber-500/30 via-orange-500/25 to-cyan-500/25 hover:from-amber-400/40 hover:to-cyan-400/35 border border-amber-400/60 text-amber-100 transition shadow-md"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold"><i class="fa-solid fa-bolt"></i></span>
+            <span>Zero BD Machines Plan V6</span>
+          </span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-amber-300"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT MAIN CONTENT AREA                                             -->
+    <!-- =================================================================== -->
+    <main class="flex-1 p-4 md:p-6 space-y-6 overflow-y-auto">
+
+      <!-- TOP HEADER BAR -->
+      <header class="glass-card rounded-3xl p-4 md:p-5 border border-cyan-500/30 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 shadow-xl">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-fuchsia-600 to-cyan-600 text-white shadow">
+              MFG.5 SMART MAINTENANCE
+            </span>
+
+            <!-- Direct Google Sheet Link ("MT Dashboard") -->
+            <a
+              href="https://docs.google.com/spreadsheets/d/1QRzeI09sHQzhaLFXS04i86T8kV-2XKnpz4qhsW4gY8c/edit"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition"
+            >
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span>เปิด Google Sheet: MT Dashboard</span>
+            </a>
+
+            <!-- Sync / CSV Modal Trigger -->
+            <button type="button" onclick="openSheetModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 transition">
+              <i class="fa-solid fa-link"></i>
+              <span>ตั้งค่าลิงก์ Sheet (chumphon.jokho77@gmail.com)</span>
+            </button>
+
+            <!-- Instant 1-Click Live Refresh Button -->
+            <button type="button" id="quick-refresh-btn" onclick="syncGoogleSheetData(true)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 transition shadow">
+              <i id="quick-refresh-icon" class="fa-solid fa-arrows-rotate"></i>
+              <span>Refresh ข้อมูลล่าสุด</span>
+            </button>
+          </div>
+
+          <h1 id="main-page-title" class="text-xl md:text-2xl font-extrabold text-white tracking-tight">
+            ภาพรวมประสิทธิภาพแผนก Maintenance (All KPIs)
+          </h1>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+            <span>
+              รหัสผู้ใช้งาน: <span id="current-user-badge" class="font-mono font-bold text-cyan-300">-------</span>
+              (<span id="current-role-badge" class="text-amber-300 font-semibold">User</span>)
+            </span>
+            <span id="live-sync-status" class="text-emerald-300 font-medium">
+              <i class="fa-solid fa-circle-dot text-emerald-400 mr-1"></i> เชื่อมต่อ Google Sheet อัตโนมัติ (1QRzeI09... / gid=329433009)
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Header Controls: Square Month/Year Box + Admin + Logout -->
+        <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-between xl:justify-end">
+          <!-- Square Period Box (แสดงกรอบสี่เหลี่ยม แสดงค่าตัวเลขเดือน ปี ที่กดเลือก) -->
+          <div class="w-28 h-20 rounded-2xl bg-gradient-to-br from-fuchsia-600/30 via-slate-900 to-cyan-600/30 border-2 border-cyan-400/70 shadow-lg shadow-cyan-500/20 flex flex-col items-center justify-center px-2 text-center shrink-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">ช่วงเวลาที่เลือก</span>
+            <span id="header-selected-month" class="text-sm font-extrabold text-white leading-tight mt-0.5">ทั้งปี</span>
+            <span id="header-selected-year" class="text-base font-black font-mono text-amber-300 leading-tight">2026</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="back-to-dash-btn" type="button" onclick="switchMainView('dashboard')" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-pie"></i> กลับหน้า Dashboard
+            </button>
+
+            <button type="button" onclick="openAdminModal()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-user-shield"></i> จัดการรหัสพนักงาน / ปลดล็อก
+            </button>
+
+            <button type="button" onclick="logoutUser()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/50 text-rose-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: MAIN KPI DASHBOARD (SCORE CARDS + 5 CHARTS)               -->
+      <!-- ================================================================= -->
+      <div id="view-dashboard" class="space-y-6">
+        <!-- Empty Year Banner (2027 - 2030) -->
+        <div id="empty-year-banner" class="hidden glass-card rounded-2xl p-4 border border-amber-400/50 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-amber-200">ยังไม่มีข้อมูลสำหรับปี <span id="empty-year-label" class="font-mono underline">2027</span> (แสดงค่าว่างเปล่า)</h3>
+              <p class="text-xs text-slate-300">กรุณากรอกข้อมูลใน Google Sheet: MT Dashboard แล้วกดปุ่ม "Refresh ข้อมูลล่าสุด" ด้านบน</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Score KPI Cards (Red / Yellow / Green) -->
+        <section>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-2">
+              <i class="fa-solid fa-gauge-high text-fuchsia-400"></i> Score KPI Cards (สถานะ แดง • เหลือง • เขียว)
+            </h2>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ดีเยี่ยม</span>
+              <span class="inline-flex items-center gap-1 text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> เฝ้าระวัง</span>
+              <span class="inline-flex items-center gap-1 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> เกินเป้า</span>
+            </div>
+          </div>
+          <div id="kpi-score-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- Charts Row 1: Vertical Bar Chart + Donut Chart -->
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <div class="xl:col-span-2 glass-card rounded-3xl p-5 border border-slate-800 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 id="bar-chart-title" class="font-bold text-base text-white">กราฟแท่ง: Breakdown machines rank A</h3>
+              <span id="bar-chart-target-badge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-bold">Target ≤ 2 ครั้ง</span>
+            </div>
+            <div class="h-72 w-full">
+              <canvas id="verticalBarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base text-white">กราฟโดนัท (สัดส่วนภาระงาน & ค่าใช้จ่าย)</h3>
+              <span class="text-xs text-fuchsia-300 font-semibold">Donut</span>
+            </div>
+            <div class="h-72 w-full">
+              <canvas id="donutChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts Row 2: Horizontal Bar Chart + Grouped/Stacked Bar Chart -->
+        <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-base text-white">กราฟแท่งแนวนอน (Horizontal Bar Chart)</h3>
+              <span id="horizontal-chart-badge" class="text-xs text-amber-300 font-semibold">Top 5 Machines (ซิงค์จาก Sheet)</span>
+            </div>
+            <div class="h-72 w-full">
+              <canvas id="horizontalBarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-base text-white">Grouped / Stacked Bar Chart (เปรียบเทียบค่าใช้จ่าย)</h3>
+              <button type="button" onclick="toggleStackedMode()" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-bold transition">
+                สลับ Grouped / Stacked
+              </button>
+            </div>
+            <div class="h-72 w-full">
+              <canvas id="groupedStackedChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts Row 3: Line Chart -->
+        <section class="glass-card rounded-3xl p-5 border border-slate-800 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-base text-white">Line Chart (แนวโน้มความเชื่อถือได้ MTBF & MTTR รายเดือน)</h3>
+            <span class="text-xs text-cyan-300 font-semibold">Trend Analysis</span>
+          </div>
+          <div class="h-72 w-full">
+            <canvas id="lineTrendChart"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: TRAINING CENTER                                           -->
+      <!-- ================================================================= -->
+      <div id="view-training" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-5 border border-emerald-400/40">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-emerald-300">หลักสูตรอบรมพัฒนาทักษะช่างซ่อมบำรุง (MFG.5)</h2>
+              <p class="text-xs text-slate-400">ติดตามสถานะการอบรม TPM, Predictive Maintenance และ PLC Troubleshooting</p>
+            </div>
+          </div>
+          <div id="training-courses-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: SHOW COMPONENT VIEWER                                     -->
+      <!-- ================================================================= -->
+      <div id="view-component" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-5 border border-blue-400/40">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-blue-300">รายการชิ้นส่วนสำคัญของเครื่องจักร (Critical Spare & Component)</h2>
+              <p class="text-xs text-slate-400">ตรวจสอบอายุการใช้งานคงเหลือ (Health %) และจำนวนอะไหล่สำรองในคลัง</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="filterComponents('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600">ทั้งหมด</button>
+              <button type="button" onclick="filterComponents('Rank A')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40">Rank A</button>
+              <button type="button" onclick="filterComponents('Rank B')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40">Rank B</button>
+            </div>
+          </div>
+          <div id="components-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: MACHINE SPOT-THE-DIFFERENCE GAME                          -->
+      <!-- ================================================================= -->
+      <div id="view-game" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-5 border border-fuchsia-400/50 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-fuchsia-300">เกมจับผิดรูปภาพเครื่องจักร (ค้นหาจุดผิดปกติ 5 จุด)</h2>
+              <p class="text-xs text-slate-300">คลิกบน <strong class="text-amber-300">ภาพเครื่องจักรฝั่งขวา (เครื่องที่ผิดปกติ)</strong> เพื่อระบุจุดชำรุดให้ครบทั้ง 5 จุด</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-3.5 py-2 rounded-xl bg-slate-900 border border-emerald-400/40 text-xs font-bold">
+                พบแล้ว: <span id="game-found-count" class="text-emerald-400 text-base font-mono">0</span> / 5 จุด
+              </div>
+              <div class="px-3.5 py-2 rounded-xl bg-slate-900 border border-cyan-400/40 text-xs font-bold">
+                เวลา: <span id="game-timer" class="text-cyan-300 text-base font-mono">00:00</span>
+              </div>
+              <button type="button" onclick="resetMachineGame()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow">
+                <i class="fa-solid fa-rotate-right mr-1"></i> เริ่มใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-slate-950/90 rounded-2xl p-3 border border-emerald-500/40">
+              <div class="text-xs font-bold text-emerald-400 mb-2 flex items-center justify-between">
+                <span><i class="fa-solid fa-circle-check mr-1"></i> ภาพที่ 1: เครื่องจักรสภาพปกติ (Standard)</span>
+                <span class="text-[11px] text-slate-400">ภาพต้นแบบ</span>
+              </div>
+              <svg id="svg-machine-normal" viewBox="0 0 500 320" class="w-full h-auto rounded-xl bg-slate-900 border border-slate-800"></svg>
+            </div>
+
+            <div class="bg-slate-950/90 rounded-2xl p-3 border border-rose-500/50">
+              <div class="text-xs font-bold text-rose-400 mb-2 flex items-center justify-between">
+                <span><i class="fa-solid fa-magnifying-glass mr-1"></i> ภาพที่ 2: เครื่องจักรที่พบความผิดปกติ (คลิกจุดผิดปกติ)</span>
+                <span class="text-[11px] text-amber-300">คลิกที่ภาพนี้!</span>
+              </div>
+              <svg id="svg-machine-abnormal" viewBox="0 0 500 320" class="w-full h-auto rounded-xl bg-slate-900 border border-slate-800 cursor-crosshair"></svg>
+            </div>
+          </div>
+
+          <div id="game-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: GOOGLE SHEET LINK & LIVE CSV SYNC                            -->
+  <!-- ===================================================================== -->
+  <div id="sheet-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-6 border border-emerald-400/50 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-table"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg text-white">ฐานข้อมูล Google Sheet: MT Dashboard</h3>
+            <p class="text-xs text-emerald-300">บัญชี: chumphon.jokho77@gmail.com</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSheetModal()" aria-label="ปิดหน้าต่าง Google Sheet" class="text-slate-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-emerald-950/50 border border-emerald-500/30">
+        <div class="text-xs text-emerald-200">
+          เปิดไฟล์ชีตหลักเพื่อแก้ไขข้อมูลปี 2026–2030 ได้โดยตรง:
+        </div>
+        <a
+          href="https://docs.google.com/spreadsheets/d/1QRzeI09sHQzhaLFXS04i86T8kV-2XKnpz4qhsW4gY8c/edit"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition"
+        >
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดชีต MT Dashboard
+        </a>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300">
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700 space-y-1.5">
+          <p class="font-semibold text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i> ระบบเชื่อมต่อ Google Sheet อัตโนมัติ (Auto-Sync):</p>
+          <p class="text-slate-400">
+            ระบบผูกกับลิงก์ Published ของคุณไว้เรียบร้อยแล้ว (รองรับทั้งลิงก์ <code class="text-cyan-300">pubhtml</code> และ <code class="text-emerald-300">pub?output=csv</code> โดยจะแปลงเป็น CSV ให้โดยอัตโนมัติ)
+          </p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-cyan-300 mb-1">Google Sheet URL (รองรับทั้งลิงก์ Edit ปกติ และลิงก์ Publish):</label>
+          <input id="gsheet-csv-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/1QRzeI09sHQzhaLFXS04i86T8kV-2XKnpz4qhsW4gY8c/edit?gid=329433009" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 outline-none text-white text-xs" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="syncGoogleSheetData(false)" class="px-4 py-2.5 rounded-xl font-bold bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 hover:from-emerald-400 hover:to-teal-500 transition flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-down"></i> บันทึกและดึงข้อมูลล่าสุดทันที
+          </button>
+          <button type="button" onclick="resetToDefaultSheetURL()" class="px-4 py-2.5 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+            ใช้ลิงก์ชีตหลัก (gid=329433009)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADMIN USER MANAGEMENT                                      -->
+  <!-- ===================================================================== -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-3xl rounded-3xl p-6 border border-amber-400/50 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg text-white">ระบบจัดการรหัสพนักงาน & สิทธิ์การเข้าใช้งาน</h3>
+            <p class="text-xs text-amber-300">กำหนดรหัสผ่านให้พนักงานทุกคนเอง และปลดล็อกบัญชีที่กรอกผิดครบ 3 ครั้ง</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminModal()" aria-label="ปิดหน้าต่างจัดการผู้ใช้งาน" class="text-slate-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div id="admin-add-section" class="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+          <i class="fa-solid fa-user-plus mr-1"></i> เพิ่มพนักงานใหม่ (รหัสพนักงานตัวเลข 7 หลัก)
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="new-emp-id" type="text" maxlength="7" inputmode="numeric" placeholder="รหัส 7 หลัก (เช่น 2026005)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono" />
+          <input id="new-emp-name" type="text" placeholder="ชื่อ-ตำแหน่งพนักงาน" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs" />
+          <input id="new-emp-pwd" type="text" value="1234" placeholder="กำหนด Password" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono" />
+          <button type="button" onclick="adminAddUser()" class="px-4 py-2 rounded-xl font-bold text-xs bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:from-cyan-400 hover:to-blue-500 transition">
+            + เพิ่มผู้ใช้งาน
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-800">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900 text-slate-300 uppercase">
+            <tr>
+              <th class="p-3">รหัสพนักงาน (7 หลัก)</th>
+              <th class="p-3">ชื่อ / แผนก</th>
+              <th class="p-3">รหัสผ่านปัจจุบัน</th>
+              <th class="p-3">สถานะ</th>
+              <th class="p-3 text-right">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody" class="divide-y divide-slate-800 bg-slate-950/60"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. AUTHENTICATION & USER MANAGEMENT
+    const STORAGE_USERS_KEY = 'mfg5_mt_users_v2';
+    const STORAGE_GSHEET_KEY = 'mfg5_mt_gsheet_url_v3';
+    const SHEET_FILE_ID = '1QRzeI09sHQzhaLFXS04i86T8kV-2XKnpz4qhsW4gY8c';
+    const SHEET_GID = '329433009';
+    const DEFAULT_EDIT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_FILE_ID}/edit?gid=${SHEET_GID}#gid=${SHEET_GID}`;
+    const DEFAULT_PUBLISHED_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNYgsRj5KDwQcO8ctuL8GrO8-E6A2R1d15JQT3v4JcI2mXs3x1AfZ_fided2c1NMFobkkMls1VbQs2/pubhtml?gid=329433009&single=true';
+    const ADMIN_DEFAULT_PWD = '12345';
+
+    const defaultUsers = [
+      { id: '9999999', name: 'Admin (chumphon.jokho77)', password: ADMIN_DEFAULT_PWD, role: 'admin', failedAttempts: 0, locked: false },
+      { id: '1000001', name: 'วิศวกรซ่อมบำรุง (Line A)', password: '1234', role: 'user', failedAttempts: 0, locked: false },
+      { id: '1000002', name: 'หัวหน้าช่าง PM (MFG.5)', password: '1234', role: 'user', failedAttempts: 0, locked: false },
+      { id: '1000003', name: 'ช่างเทคนิคไฟฟ้า & PLC', password: '1234', role: 'user', failedAttempts: 0, locked: false }
+    ];
+
+    let usersDB = [];
+    let currentUser = null;
+
+    function loadUsersDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USERS_KEY);
+        usersDB = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultUsers));
+        if (!Array.isArray(usersDB) || usersDB.length === 0) {
+          usersDB = JSON.parse(JSON.stringify(defaultUsers));
+        }
+      } catch (err) {
+        usersDB = JSON.parse(JSON.stringify(defaultUsers));
+      }
+    }
+
+    function saveUsersDB() {
+      try {
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(usersDB));
+      } catch (err) {
+        // Ignore storage quota errors in restricted contexts
+      }
+    }
+
+    function resetAdminCredentials() {
+      loadUsersDB();
+      let adminUser = usersDB.find(u => u.id === '9999999');
+      if (!adminUser) {
+        adminUser = { id: '9999999', name: 'Admin (chumphon.jokho77)', password: ADMIN_DEFAULT_PWD, role: 'admin', failedAttempts: 0, locked: false };
+        usersDB.unshift(adminUser);
+      } else {
+        adminUser.password = ADMIN_DEFAULT_PWD;
+        adminUser.locked = false;
+        adminUser.failedAttempts = 0;
+      }
+      saveUsersDB();
+      document.getElementById('login-emp-id').value = '9999999';
+      document.getElementById('login-password').value = '';
+      showToast('รีเซ็ตและปลดล็อกบัญชี Admin เรียบร้อยแล้ว กรุณากรอกรหัสผ่านเพื่อเข้าใช้งาน', 'success');
+    }
+
+    loadUsersDB();
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500 text-rose-200',
+        warning: 'bg-amber-950/95 border-amber-400 text-amber-200',
+        info: 'bg-slate-900/95 border-cyan-400 text-cyan-200'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-cyan-400'
+      };
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-2xl backdrop-blur-md flex items-start gap-2.5 text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base mt-0.5"></i><div class="flex-1">${message}</div>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    document.getElementById('toggle-pwd-btn').addEventListener('click', () => {
+      const pwdInput = document.getElementById('login-password');
+      pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('login-emp-id').addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 7);
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadUsersDB();
+      const empId = document.getElementById('login-emp-id').value.trim();
+      const pwd = document.getElementById('login-password').value.trim();
+      const alertBox = document.getElementById('login-alert-box');
+
+      if (!/^\d{7}$/.test(empId)) {
+        alertBox.className = 'rounded-xl p-3 text-xs font-semibold border bg-amber-500/15 border-amber-500/50 text-amber-300 block';
+        alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> กรุณากรอก User Name เป็นรหัสพนักงานตัวเลข 7 หลักเท่านั้น';
+        return;
+      }
+
+      const user = usersDB.find(u => u.id === empId);
+      if (!user) {
+        alertBox.className = 'rounded-xl p-3 text-xs font-semibold border bg-rose-500/15 border-rose-500/50 text-rose-300 block';
+        alertBox.innerHTML = `<i class="fa-solid fa-user-xmark mr-1"></i> ไม่พบรหัสพนักงาน <strong>${empId}</strong> ในระบบ กรุณาติดต่อ Admin (9999999)`;
+        return;
+      }
+
+      if (user.locked) {
+        alertBox.className = 'rounded-xl p-3 text-xs font-bold border bg-rose-600/25 border-rose-500 text-rose-200 block';
+        alertBox.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> บัญชีรหัส ${empId} ถูกล็อกเนื่องจากกรอกรหัสผ่านผิดครบ 3 ครั้ง! กรุณาติดต่อ Admin เพื่อปลดล็อก`;
+        return;
+      }
+
+      if (user.password === pwd) {
+        user.failedAttempts = 0;
+        saveUsersDB();
+        currentUser = user;
+        alertBox.classList.add('hidden');
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-container').classList.remove('hidden');
+        document.getElementById('current-user-badge').textContent = user.id;
+        document.getElementById('current-role-badge').textContent = user.role === 'admin' ? 'Admin ผู้ดูแลระบบ' : user.name;
+        showToast(`ยินดีต้อนรับรหัสพนักงาน ${user.id} เข้าสู่ MT Dashboard MFG.5`, 'success');
+        initDashboard();
+      } else {
+        user.failedAttempts = (user.failedAttempts || 0) + 1;
+        if (user.failedAttempts >= 3) {
+          user.locked = true;
+          saveUsersDB();
+          alertBox.className = 'rounded-xl p-3 text-xs font-bold border bg-rose-600/30 border-rose-500 text-rose-200 block';
+          alertBox.innerHTML = `<i class="fa-solid fa-ban mr-1"></i> กรอกรหัสผ่านผิดครบ 3 ครั้ง! ระบบได้ล็อกรหัสพนักงาน <strong>${empId}</strong> เรียบร้อยแล้ว`;
+          showToast(`รหัสพนักงาน ${empId} ถูกล็อกการใช้งาน!`, 'error');
+        } else {
+          saveUsersDB();
+          const remain = 3 - user.failedAttempts;
+          alertBox.className = 'rounded-xl p-3 text-xs font-semibold border bg-amber-500/20 border-amber-500 text-amber-200 block';
+          alertBox.innerHTML = `<i class="fa-solid fa-key mr-1"></i> รหัสผ่านไม่ถูกต้อง! กรอกผิดแล้ว ${user.failedAttempts}/3 ครั้ง (เหลือโอกาสอีก ${remain} ครั้ง)`;
+        }
+      }
+    });
+
+    function logoutUser() {
+      currentUser = null;
+      clearInterval(gameInterval);
+      document.getElementById('login-password').value = '';
+      document.getElementById('app-container').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+    }
+
+    // 2. ADMIN MODAL FUNCTIONS
+    function openAdminModal() {
+      renderAdminUsersTable();
+      const addSection = document.getElementById('admin-add-section');
+      if (currentUser && currentUser.role === 'admin') {
+        addSection.classList.remove('hidden');
+      } else {
+        addSection.classList.add('hidden');
+      }
+      document.getElementById('admin-modal').classList.remove('hidden');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    function adminAddUser() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('เฉพาะ Admin (9999999) เท่านั้นที่เพิ่มรหัสพนักงานได้', 'error');
+        return;
+      }
+      const newId = document.getElementById('new-emp-id').value.trim();
+      const newName = document.getElementById('new-emp-name').value.trim() || 'พนักงาน Maintenance';
+      const newPwd = document.getElementById('new-emp-pwd').value.trim() || '1234';
+
+      if (!/^\d{7}$/.test(newId)) {
+        showToast('รหัสพนักงานต้องเป็นตัวเลข 7 หลักเท่านั้น', 'warning');
+        return;
+      }
+      if (usersDB.some(u => u.id === newId)) {
+        showToast(`รหัสพนักงาน ${newId} มีอยู่ในระบบแล้ว`, 'warning');
+        return;
+      }
+
+      usersDB.push({
+        id: newId,
+        name: newName,
+        password: newPwd,
+        role: 'user',
+        failedAttempts: 0,
+        locked: false
+      });
+      saveUsersDB();
+      document.getElementById('new-emp-id').value = '';
+      document.getElementById('new-emp-name').value = '';
+      renderAdminUsersTable();
+      showToast(`เพิ่มรหัสพนักงาน ${newId} เรียบร้อยแล้ว`, 'success');
+    }
+
+    function adminUpdatePassword(empId) {
+      const inputEl = document.getElementById(`pwd-edit-${empId}`);
+      const newPwd = inputEl ? inputEl.value.trim() : '';
+      if (!newPwd) {
+        showToast('กรุณากรอกรหัสผ่านใหม่', 'warning');
+        return;
+      }
+      const user = usersDB.find(u => u.id === empId);
+      if (user) {
+        if (currentUser.role !== 'admin' && currentUser.id !== empId) {
+          showToast('คุณไม่มีสิทธิ์เปลี่ยนรหัสผ่านของพนักงานท่านอื่น', 'error');
+          return;
+        }
+        user.password = newPwd;
+        saveUsersDB();
+        showToast(`อัปเดตรหัสผ่านใหม่ให้รหัส ${empId} สำเร็จ`, 'success');
+      }
+    }
+
+    function adminUnlockUser(empId) {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('เฉพาะ Admin เท่านั้นที่ปลดล็อกบัญชีได้', 'error');
+        return;
+      }
+      const user = usersDB.find(u => u.id === empId);
+      if (user) {
+        user.locked = false;
+        user.failedAttempts = 0;
+        saveUsersDB();
+        renderAdminUsersTable();
+        showToast(`ปลดล็อกการใช้งานให้รหัสพนักงาน ${empId} เรียบร้อยแล้ว`, 'success');
+      }
+    }
+
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById('admin-users-tbody');
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      tbody.innerHTML = usersDB.map(u => {
+        const canEdit = isAdmin || (currentUser && currentUser.id === u.id);
+        return `
+          <tr class="hover:bg-slate-900/70">
+            <td class="p-3 font-mono font-bold text-cyan-300">${u.id}</td>
+            <td class="p-3 text-slate-200">${u.name}</td>
+            <td class="p-3">
+              <div class="flex items-center gap-1.5">
+                <input id="pwd-edit-${u.id}" type="text" value="${canEdit ? u.password : '****'}" ${canEdit ? '' : 'disabled'} class="w-24 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white font-mono text-xs" />
+                ${canEdit ? `<button type="button" onclick="adminUpdatePassword('${u.id}')" class="px-2 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px]">บันทึก</button>` : ''}
+              </div>
+            </td>
+            <td class="p-3">
+              ${u.locked
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Locked (ผิด 3 ครั้ง)</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">Active</span>`
+              }
+            </td>
+            <td class="p-3 text-right">
+              ${isAdmin && u.locked
+                ? `<button type="button" onclick="adminUnlockUser('${u.id}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] shadow"><i class="fa-solid fa-unlock mr-1"></i> ปลดล็อก</button>`
+                : `<span class="text-slate-500 text-[11px]">${u.role === 'admin' ? 'ผู้ดูแลระบบหลัก' : 'ปกติ'}</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 3. KPI DATA (2026 POPULATED, 2027-2030 EMPTY UNTIL UPDATED FROM SHEET)
+    const YEARS = [2026, 2027, 2028, 2029, 2030];
+    const MONTHS = [
+      { key: 'ALL', label: 'ทั้งปี', full: 'ทั้งปี (ALL)' },
+      { key: 0, label: 'ม.ค.', full: 'มกราคม (Jan)' },
+      { key: 1, label: 'ก.พ.', full: 'กุมภาพันธ์ (Feb)' },
+      { key: 2, label: 'มี.ค.', full: 'มีนาคม (Mar)' },
+      { key: 3, label: 'เม.ย.', full: 'เมษายน (Apr)' },
+      { key: 4, label: 'พ.ค.', full: 'พฤษภาคม (May)' },
+      { key: 5, label: 'มิ.ย.', full: 'มิถุนายน (Jun)' },
+      { key: 6, label: 'ก.ค.', full: 'กรกฎาคม (Jul)' },
+      { key: 7, label: 'ส.ค.', full: 'สิงหาคม (Aug)' },
+      { key: 8, label: 'ก.ย.', full: 'กันยายน (Sep)' },
+      { key: 9, label: 'ต.ค.', full: 'ตุลาคม (Oct)' },
+      { key: 10, label: 'พ.ย.', full: 'พฤศจิกายน (Nov)' },
+      { key: 11, label: 'ธ.ค.', full: 'ธันวาคม (Dec)' }
+    ];
+
+    const KPI_CATEGORIES = [
+      { id: 'bd_a', label: 'Breakdown machines rank A', targetLabel: 'Target: 0 Case / Year', unit: 'Case', direction: 'lower_better', targetVal: 0, icon: 'fa-triangle-exclamation', color: '#f43f5e' },
+      { id: 'bd_b', label: 'Breakdown machines rank B', targetLabel: 'Target: 23 Case / Year', unit: 'Case', direction: 'lower_better', targetVal: 23, icon: 'fa-circle-exclamation', color: '#fb923c' },
+      { id: 'mtbf_a', label: 'MTBF rank A (+10%)', targetLabel: 'Target > 2,799 Hrs', unit: 'Hrs', direction: 'higher_better', targetVal: 2799, icon: 'fa-heart-pulse', color: '#10b981' },
+      { id: 'mtbf_b', label: 'MTBF rank B (+10%)', targetLabel: 'Target > 25,410 Hrs', unit: 'Hrs', direction: 'higher_better', targetVal: 25410, icon: 'fa-shield-heart', color: '#06b6d4' },
+      { id: 'mttr_a', label: 'MTTR rank A (-10%)', targetLabel: 'Target < 212 Mins', unit: 'Mins', direction: 'lower_better', targetVal: 212, icon: 'fa-stopwatch', color: '#8b5cf6' },
+      { id: 'mttr_b', label: 'MTTR rank B (-10%)', targetLabel: 'Target < 122 Mins', unit: 'Mins', direction: 'lower_better', targetVal: 122, icon: 'fa-clock-rotate-left', color: '#ec4899' },
+      { id: 'repair_cost', label: 'Repair cost (-10%)', targetLabel: 'Target < 13.71 MB', unit: 'MB', direction: 'lower_better', targetVal: 13.71, icon: 'fa-wrench', color: '#f59e0b' },
+      { id: 'pm_cost', label: 'PM cost (-10%)', targetLabel: 'Target < 41.13 MB', unit: 'MB', direction: 'lower_better', targetVal: 41.13, icon: 'fa-screwdriver-wrench', color: '#3b82f6' },
+      { id: 'inv_cost', label: 'Acc. Inventory cost (-5%)', targetLabel: 'Target < 180.73 MB', unit: 'MB', direction: 'lower_better', targetVal: 180.73, icon: 'fa-boxes-stacked', color: '#14b8a6' }
+    ];
+
+    let selectedYear = 2026;
+    let selectedMonth = 'ALL';
+    let selectedKpiId = 'bd_a';
+    let isStackedMode = false;
+
+    function createEmptyYearSeries() {
+      const obj = {};
+      KPI_CATEGORIES.forEach(k => {
+        obj[k.id] = Array(12).fill(null);
+      });
+      return obj;
+    }
+
+    // Default dataset aligned with MT Dashboard sheet (Jan-26 to Oct-26 populated; Nov-Dec 2026 & 2027-2030 blank until filled in sheet)
+    function generateMFG5Dataset() {
+      return {
+        2026: {
+          bd_a: [5, 7, 8, 11, 10, 5, 9, 11, 8, 10, null, null],
+          bd_b: [6, 9, 6, 3, 3, 4, 2, 4, 2, 1, null, null],
+          mtbf_a: [2595, 2614, 2628, 2637, 2648, 2668, 2681, 2689, 2703, 2714, null, null],
+          mtbf_b: [22351, 22449, 22587, 22785, 22983, 23150, 23374, 23547, 23762, 23997, null, null],
+          mttr_a: [258, 258, 273, 274, 273, 273, 274, 279, 300, 301, null, null],
+          mttr_b: [132, 134, 134, 135, 136, 137, 137, 137, 137, 137, null, null],
+          repair_cost: [0.55, 0.93, 0.85, 0.78, 0.41, 0.93, 0.73, 1.66, 1.17, 2.22, null, null],
+          pm_cost: [2.77, 3.2, 4.23, 2.35, 4.01, 2.96, 2.65, 2.61, 2.64, 4.01, null, null],
+          inv_cost: [192.39, 192.16, 193.65, 191.54, 192.11, 192.14, 191.94, 194.69, 193.74, 193.08, null, null],
+          top_machines: [
+            { name: 'PRESS-04 (Rank A)', monthly: [8, 7, 6, 8, 7, 5, 6, 7, 5, 6, null, null] },
+            { name: 'Coil Feed (Rank A)', monthly: [6, 5, 7, 6, 5, 4, 5, 6, 4, 5, null, null] },
+            { name: 'CONV-07 (Rank B)', monthly: [4, 5, 4, 3, 4, 3, 4, 3, 3, 2, null, null] },
+            { name: 'CONV-07 (Rank B)', monthly: [2, 3, 2, 2, 1, 2, 1, 2, 1, 1, null, null] },
+            { name: 'PACK-03 (Rank B)', monthly: [2, 1, 3, 2, 1, 2, 1, 2, 1, 1, null, null] }
+          ]
+        },
+        2027: createEmptyYearSeries(),
+        2028: createEmptyYearSeries(),
+        2029: createEmptyYearSeries(),
+        2030: createEmptyYearSeries()
+      };
+    }
+
+    let mfg5Data = generateMFG5Dataset();
+
+    // Extract Spreadsheet ID and GID from either /d/{id}/edit or /d/e/{pubId}/pubhtml
+    function parseSheetIdentifiers(rawUrl) {
+      const url = (rawUrl || DEFAULT_EDIT_SHEET_URL).trim();
+      const gidMatch = url.match(/[?#&]gid=(\d+)/);
+      const gid = gidMatch ? gidMatch[1] : SHEET_GID;
+
+      const directIdMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]{25,})/);
+      const pubIdMatch = url.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
+
+      return {
+        sheetId: directIdMatch ? directIdMatch[1] : SHEET_FILE_ID,
+        pubId: pubIdMatch ? pubIdMatch[1] : null,
+        gid
+      };
+    }
+
+    // Build direct CSV export URL (supports real-time /gviz/tq and /export?format=csv without 5-min pubhtml cache)
+    function buildLiveCsvCandidates(rawUrl) {
+      const { sheetId, pubId, gid } = parseSheetIdentifiers(rawUrl);
+      const ts = Date.now();
+      const urls = [];
+
+      if (sheetId) {
+        urls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}&_t=${ts}`);
+        urls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}&_t=${ts}`);
+      }
+      if (pubId) {
+        urls.push(`https://docs.google.com/spreadsheets/d/e/${pubId}/pub?gid=${gid}&single=true&output=csv&_t=${ts}`);
+      }
+      urls.push(`https://docs.google.com/spreadsheets/d/e/2PACX-1vQNYgsRj5KDwQcO8ctuL8GrO8-E6A2R1d15JQT3v4JcI2mXs3x1AfZ_fided2c1NMFobkkMls1VbQs2/pub?gid=${gid}&single=true&output=csv&_t=${ts}`);
+      return urls;
+    }
+
+    // JSONP loader via Google Visualization API (bypasses browser CORS completely on file:// or GitHub Pages)
+    function fetchSheetViaJsonp(sheetId, gid) {
+      return new Promise((resolve, reject) => {
+        const callbackName = `gvizCallback_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement('script');
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timeoutId);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = (response) => {
+          cleanup();
+          if (!response || response.status === 'error' || !response.table) {
+            reject(new Error('Invalid gviz response'));
+            return;
+          }
+          const table = response.table;
+          const matrix = [];
+
+          // Include column labels if present
+          if (table.cols && table.cols.some(c => c && c.label)) {
+            matrix.push(table.cols.map(c => (c && c.label ? String(c.label).trim() : '')));
+          }
+
+          if (Array.isArray(table.rows)) {
+            for (const row of table.rows) {
+              const rowCells = (row.c || []).map(cell => {
+                if (!cell) return '';
+                if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') {
+                  return String(cell.f).trim();
+                }
+                if (cell.v !== undefined && cell.v !== null) {
+                  return String(cell.v).trim();
+                }
+                return '';
+              });
+              matrix.push(rowCells);
+            }
+          }
+          resolve(matrix);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP network error'));
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?gid=${gid}&tqx=responseHandler:${callbackName}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    function getSavedSheetUrl() {
+      try {
+        const saved = localStorage.getItem(STORAGE_GSHEET_KEY);
+        return saved && saved.trim() ? saved.trim() : DEFAULT_EDIT_SHEET_URL;
+      } catch (e) {
+        return DEFAULT_EDIT_SHEET_URL;
+      }
+    }
+
+    function openSheetModal() {
+      document.getElementById('gsheet-csv-url').value = getSavedSheetUrl();
+      document.getElementById('sheet-modal').classList.remove('hidden');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheet-modal').classList.add('hidden');
+    }
+
+    // Parse RFC-compliant CSV lines (handles quoted commas and numeric formatting)
+    function parseCsvRows(csvText) {
+      const rows = [];
+      const lines = csvText.split(/\r?\n/);
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const cells = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            cells.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        cells.push(cur.trim());
+        rows.push(cells);
+      }
+      return rows;
+    }
+
+    function matchKpiIdFromLabel(text) {
+      const s = (text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (!s) return null;
+      if (s === 'bd_a' || (s.includes('breakdown') && s.includes('rank a'))) return 'bd_a';
+      if (s === 'bd_b' || (s.includes('breakdown') && s.includes('rank b'))) return 'bd_b';
+      if (s === 'mtbf_a' || (s.includes('mtbf') && s.includes('rank a'))) return 'mtbf_a';
+      if (s === 'mtbf_b' || (s.includes('mtbf') && s.includes('rank b'))) return 'mtbf_b';
+      if (s === 'mttr_a' || (s.includes('mttr') && s.includes('rank a'))) return 'mttr_a';
+      if (s === 'mttr_b' || (s.includes('mttr') && s.includes('rank b'))) return 'mttr_b';
+      if (s === 'repair_cost' || s.includes('repair cost')) return 'repair_cost';
+      if (s === 'pm_cost' || s.includes('pm cost')) return 'pm_cost';
+      if (s === 'inv_cost' || s.includes('inventory')) return 'inv_cost';
+      return null;
+    }
+
+    function parseNumericCell(valStr) {
+      if (valStr === null || valStr === undefined) return null;
+      const cleaned = String(valStr).replace(/,/g, '').replace(/%/g, '').trim();
+      if (!cleaned || cleaned === '-' || cleaned === '--' || cleaned.toLowerCase() === 'n/a') return null;
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? null : num;
+    }
+
+    function parseMonthYearHeader(headerText) {
+      const s = String(headerText || '').trim().toLowerCase();
+      if (!s) return null;
+      const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      const match = s.match(/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-_/]+(\d{2,4})$/);
+      if (!match) return null;
+      const monthIdx = monthNames.indexOf(match[1]);
+      let yr = parseInt(match[2], 10);
+      if (yr < 100) yr += 2000;
+      if (monthIdx === -1 || !YEARS.includes(yr)) return null;
+      return { year: yr, month: monthIdx };
+    }
+
+    // Apply parsed 2D table matrix (works for both JSONP rows and CSV rows)
+    function applySheetMatrixToDataset(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return 0;
+
+      mfg5Data = generateMFG5Dataset();
+      let updatedCells = 0;
+
+      // Detect column -> {year, month} map from header rows
+      const colPeriodMap = {};
+      for (let r = 0; r < Math.min(8, rows.length); r++) {
+        for (let c = 0; c < rows[r].length; c++) {
+          const parsedPeriod = parseMonthYearHeader(rows[r][c]);
+          if (parsedPeriod && !colPeriodMap[c]) {
+            colPeriodMap[c] = parsedPeriod;
+          }
+        }
+      }
+
+      const hasPeriodHeaders = Object.keys(colPeriodMap).length > 0;
+      let inTopMachineSection = false;
+
+      for (let r = 0; r < rows.length; r++) {
+        const cols = rows[r];
+        if (!cols || cols.length < 2) continue;
+
+        const firstColLower = String(cols[0] || '').trim().toLowerCase();
+        if (firstColLower.includes('top machine') || firstColLower.includes('top 5 machine') || firstColLower.includes('top5 machine') || firstColLower === 'machine name' || firstColLower === 'machine') {
+          inTopMachineSection = true;
+          // Also check if this header row itself defines month-year columns (e.g., Jan-26 .. Dec-30)
+          for (let c = 1; c < cols.length; c++) {
+            const parsedPeriod = parseMonthYearHeader(cols[c]);
+            if (parsedPeriod) {
+              colPeriodMap[c] = parsedPeriod;
+            }
+          }
+          continue;
+        }
+        // Format 3: TOP 5 MACHINE matrix rows beneath Performance1
+        if (inTopMachineSection && cols[0] && String(cols[0]).trim() !== '') {
+          const machineLabel = String(cols[0]).trim();
+          const currentHasHeaders = Object.keys(colPeriodMap).length > 0;
+          if (currentHasHeaders) {
+            for (const [colIdxStr, period] of Object.entries(colPeriodMap)) {
+              const colIdx = parseInt(colIdxStr, 10);
+              if (colIdx < cols.length && mfg5Data[period.year]) {
+                const numVal = parseNumericCell(cols[colIdx]);
+                if (numVal !== null) {
+                  if (!mfg5Data[period.year].top_machines_synced) {
+                    mfg5Data[period.year].top_machines = [];
+                    mfg5Data[period.year].top_machines_synced = true;
+                  }
+                  if (!mfg5Data[period.year].top_machines) mfg5Data[period.year].top_machines = [];
+                  let mEntry = mfg5Data[period.year].top_machines.find(m => m.name.toLowerCase() === machineLabel.toLowerCase());
+                  if (!mEntry) {
+                    mEntry = { name: machineLabel, monthly: Array(12).fill(null) };
+                    mfg5Data[period.year].top_machines.push(mEntry);
+                  }
+                  const prevVal = mEntry.monthly[period.month];
+                  mEntry.monthly[period.month] = (typeof prevVal === 'number' && !Number.isNaN(prevVal))
+                    ? Math.round((prevVal + numVal) * 100) / 100
+                    : numVal;
+                  updatedCells++;
+                }
+              }
+            }
+          } else {
+            // Fallback when machine values start directly in columns B..M (Jan..Dec)
+            let monthStartCol = 1;
+            while (monthStartCol < cols.length && cols[monthStartCol] !== '' && parseNumericCell(cols[monthStartCol]) === null && cols[monthStartCol] !== '-') {
+              monthStartCol++;
+            }
+            for (let m = 0; m < 12; m++) {
+              const cellIdx = monthStartCol + m;
+              if (cellIdx < cols.length) {
+                const numVal = parseNumericCell(cols[cellIdx]);
+                if (numVal !== null) {
+                  if (!mfg5Data[2026].top_machines_synced) {
+                    mfg5Data[2026].top_machines = [];
+                    mfg5Data[2026].top_machines_synced = true;
+                  }
+                  if (!mfg5Data[2026].top_machines) mfg5Data[2026].top_machines = [];
+                  let mEntry = mfg5Data[2026].top_machines.find(item => item.name.toLowerCase() === machineLabel.toLowerCase());
+                  if (!mEntry) {
+                    mEntry = { name: machineLabel, monthly: Array(12).fill(null) };
+                    mfg5Data[2026].top_machines.push(mEntry);
+                  }
+                  const prevVal = mEntry.monthly[m];
+                  mEntry.monthly[m] = (typeof prevVal === 'number' && !Number.isNaN(prevVal))
+                    ? Math.round((prevVal + numVal) * 100) / 100
+                    : numVal;
+                  updatedCells++;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return updatedCells;
+    }
+
+    function applySheetCsvToDataset(csvText) {
+      return applySheetMatrixToDataset(parseCsvRows(csvText));
+    }
+
+    async function syncGoogleSheetData(isSilentAutoOrQuick = false) {
+      const inputEl = document.getElementById('gsheet-csv-url');
+      const rawUrl = (!isSilentAutoOrQuick && inputEl && inputEl.value.trim())
+        ? inputEl.value.trim()
+        : getSavedSheetUrl();
+
+      try {
+        localStorage.setItem(STORAGE_GSHEET_KEY, rawUrl);
+      } catch (e) {}
+
+      const { sheetId, gid } = parseSheetIdentifiers(rawUrl);
+      const statusEl = document.getElementById('live-sync-status');
+      const refreshIcon = document.getElementById('quick-refresh-icon');
+
+      if (refreshIcon) refreshIcon.classList.add('fa-spin');
+      if (statusEl) {
+        statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-cyan-400 mr-1"></i> กำลังซิงค์ข้อมูลสดจาก Google Sheet (gid=${gid})...`;
+      }
+
+      let updatedCells = 0;
+      let syncSuccess = false;
+
+      // Method 1: Real-time Google Visualization JSONP (instant updates, zero CORS issues)
+      if (sheetId) {
+        try {
+          const matrix = await fetchSheetViaJsonp(sheetId, gid);
+          updatedCells = applySheetMatrixToDataset(matrix);
+          if (updatedCells > 0) {
+            syncSuccess = true;
+          }
+        } catch (jsonpErr) {
+          // Proceed to CSV fetch fallbacks
+        }
+      }
+
+      // Method 2: Direct CSV endpoints fallback
+      if (!syncSuccess) {
+        const candidates = buildLiveCsvCandidates(rawUrl);
+        for (const csvUrl of candidates) {
+          try {
+            const res = await fetch(csvUrl, { cache: 'no-store' });
+            if (!res.ok) continue;
+            const csvText = await res.text();
+            if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) continue;
+            updatedCells = applySheetCsvToDataset(csvText);
+            if (updatedCells > 0) {
+              syncSuccess = true;
+              break;
+            }
+          } catch (fetchErr) {
+            // Try next candidate URL
+          }
+        }
+      }
+
+      if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+
+      if (syncSuccess) {
+        updateAllChartsAndCards();
+        if (!isSilentAutoOrQuick) closeSheetModal();
+
+        const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (statusEl) {
+          statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> ซิงค์ข้อมูลสดจาก Google Sheet สำเร็จเมื่อ ${nowTime} (${updatedCells} ช่องข้อมูล)`;
+        }
+        showToast(`ดึงข้อมูลล่าสุดจาก Google Sheet สำเร็จ (${nowTime})`, 'success');
+      } else {
+        if (statusEl) {
+          statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> ยังดึงข้อมูลสดไม่ได้ (โปรดแชร์ชีตเป็น "ทุกคนที่มีลิงก์สามารถดูได้")`;
+        }
+        showToast('กรุณาตั้งค่าแชร์ใน Google Sheet เป็น "ทุกคนที่มีลิงก์ (Anyone with the link - Viewer)" เพื่อให้ซิงค์ได้ทันที', 'warning');
+      }
+    }
+
+    function resetToDefaultSheetURL() {
+      try {
+        localStorage.setItem(STORAGE_GSHEET_KEY, DEFAULT_EDIT_SHEET_URL);
+      } catch (e) {}
+      document.getElementById('gsheet-csv-url').value = DEFAULT_EDIT_SHEET_URL;
+      mfg5Data = generateMFG5Dataset();
+      syncGoogleSheetData(false);
+    }
+
+    // 4. SIDEBAR & VIEW NAVIGATION
+    function closeMobileMenu() {
+      const sidebar = document.getElementById('left-sidebar');
+      if (window.innerWidth < 1024) {
+        sidebar.classList.add('hidden');
+        sidebar.classList.remove('fixed', 'inset-0');
+      }
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const sidebar = document.getElementById('left-sidebar');
+      sidebar.classList.toggle('hidden');
+      sidebar.classList.toggle('fixed');
+      sidebar.classList.toggle('inset-0');
+    });
+
+    function renderSidebarControls() {
+      const yearGrid = document.getElementById('year-selector-grid');
+      yearGrid.innerHTML = YEARS.map(yr => {
+        const active = yr === selectedYear;
+        return `
+          <button type="button" onclick="selectYear(${yr})" class="py-1.5 rounded-lg text-xs font-extrabold font-mono transition ${
+            active
+              ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-md shadow-amber-500/30'
+              : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700'
+          }">${yr}</button>
+        `;
+      }).join('');
+
+      const monthGrid = document.getElementById('month-selector-grid');
+      monthGrid.innerHTML = MONTHS.map(m => {
+        const active = m.key === selectedMonth;
+        return `
+          <button type="button" onclick="selectMonth(${m.key === 'ALL' ? "'ALL'" : m.key})" class="py-1.5 rounded-lg text-[11px] font-bold transition ${
+            active
+              ? 'bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow-md shadow-cyan-500/30'
+              : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700'
+          }">${m.label}</button>
+        `;
+      }).join('');
+
+      const kpiList = document.getElementById('kpi-menu-list');
+      kpiList.innerHTML = KPI_CATEGORIES.map(k => {
+        const active = k.id === selectedKpiId;
+        return `
+          <button type="button" onclick="selectKpi('${k.id}')" class="w-full px-3 py-2.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition ${
+            active
+              ? 'bg-gradient-to-r from-fuchsia-600/40 via-cyan-600/30 to-slate-900 border border-cyan-400 text-white shadow-lg'
+              : 'bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 text-slate-300'
+          }">
+            <span class="flex items-center gap-2 truncate">
+              <i class="fa-solid ${k.icon} w-4 text-center" style="color: ${k.color}"></i>
+              <span class="truncate">${k.label}</span>
+            </span>
+            ${active ? '<span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const mObj = MONTHS.find(m => m.key === selectedMonth) || MONTHS[0];
+      document.getElementById('sidebar-year-badge').textContent = selectedYear;
+      document.getElementById('sidebar-month-badge').textContent = mObj.full;
+      document.getElementById('header-selected-year').textContent = selectedYear;
+      document.getElementById('header-selected-month').textContent = mObj.label;
+    }
+
+    function selectYear(yr) {
+      selectedYear = yr;
+      renderSidebarControls();
+      updateAllChartsAndCards();
+      closeMobileMenu();
+    }
+
+    function selectMonth(mKey) {
+      selectedMonth = mKey;
+      renderSidebarControls();
+      updateAllChartsAndCards();
+      closeMobileMenu();
+    }
+
+    function selectKpi(kpiId) {
+      selectedKpiId = kpiId;
+      switchMainView('dashboard');
+      renderSidebarControls();
+      updateAllChartsAndCards();
+      closeMobileMenu();
+    }
+
+    function switchMainView(viewName) {
+      const views = ['dashboard', 'training', 'component', 'game'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+      const activeEl = document.getElementById(`view-${viewName}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      const backBtn = document.getElementById('back-to-dash-btn');
+      const titleEl = document.getElementById('main-page-title');
+
+      if (viewName === 'dashboard') {
+        if (backBtn) backBtn.classList.add('hidden');
+        const kpiObj = KPI_CATEGORIES.find(k => k.id === selectedKpiId) || KPI_CATEGORIES[0];
+        if (titleEl) titleEl.textContent = `ภาพรวมประสิทธิภาพแผนก Maintenance • ${kpiObj.label}`;
+      } else {
+        if (backBtn) backBtn.classList.remove('hidden');
+        if (viewName === 'training') {
+          if (titleEl) titleEl.textContent = 'ระบบอบรมพัฒนาทักษะช่างซ่อมบำรุง (Training Center)';
+          renderTrainingCourses();
+        } else if (viewName === 'component') {
+          if (titleEl) titleEl.textContent = 'ตรวจสอบชิ้นส่วนสำคัญของเครื่องจักร (Show Component)';
+          renderComponents('ALL');
+        } else if (viewName === 'game') {
+          if (titleEl) titleEl.textContent = 'เกมจับผิดรูปภาพเครื่องจักร (Machine Inspection Game)';
+          resetMachineGame();
+        }
+      }
+      closeMobileMenu();
+    }
+
+    // 5. KPI SCORE CARDS & 5 CHARTS RENDERING
+    let chartInstances = {};
+
+    function getMetricValue(kpiId, year, monthKey) {
+      const yearObj = mfg5Data[year];
+      if (!yearObj || !Array.isArray(yearObj[kpiId])) return null;
+      const series = yearObj[kpiId];
+      if (monthKey === 'ALL') {
+        const valid = series.filter(v => typeof v === 'number' && !Number.isNaN(v));
+        if (valid.length === 0) return null;
+        if (kpiId === 'bd_a' || kpiId === 'bd_b' || kpiId === 'repair_cost' || kpiId === 'pm_cost') {
+          const sum = valid.reduce((a, b) => a + b, 0);
+          return Math.round(sum * 100) / 100;
+        }
+        const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
+        return Math.round(avg * 100) / 100;
+      }
+      const val = series[monthKey];
+      return (typeof val === 'number' && !Number.isNaN(val)) ? val : null;
+    }
+
+    function evaluateKpiStatus(kpi, val) {
+      if (val === null || val === undefined) return 'empty';
+      const target = selectedMonth === 'ALL'
+        ? kpi.targetVal
+        : (['bd_a', 'bd_b', 'repair_cost', 'pm_cost'].includes(kpi.id) ? kpi.targetVal / 12 : kpi.targetVal);
+
+      if (kpi.direction === 'lower_better') {
+        if (val <= target) return 'green';
+        if (val <= target * 1.15 || (target === 0 && val <= 3)) return 'yellow';
+        return 'red';
+      } else {
+        if (val >= target) return 'green';
+        if (val >= target * 0.92) return 'yellow';
+        return 'red';
+      }
+    }
+
+    function updateAllChartsAndCards() {
+      const yearData = mfg5Data[selectedYear] || createEmptyYearSeries();
+      const hasAnyData = KPI_CATEGORIES.some(k =>
+        Array.isArray(yearData[k.id]) && yearData[k.id].some(v => typeof v === 'number' && !Number.isNaN(v))
+      );
+      const topMachinesForYear = Array.isArray(yearData.top_machines) ? yearData.top_machines : [];
+      const hasTopMachinesData = topMachinesForYear.length > 0;
+
+      const emptyBanner = document.getElementById('empty-year-banner');
+      if (emptyBanner) {
+        if (!hasAnyData) {
+          document.getElementById('empty-year-label').textContent = selectedYear;
+          emptyBanner.classList.remove('hidden');
+        } else {
+          emptyBanner.classList.add('hidden');
+        }
+      }
+
+      // Render 9 Score KPI Cards (Red / Yellow / Green)
+      const cardsGrid = document.getElementById('kpi-score-cards-grid');
+      if (cardsGrid) {
+        cardsGrid.innerHTML = KPI_CATEGORIES.map(k => {
+          const val = getMetricValue(k.id, selectedYear, selectedMonth);
+          const status = evaluateKpiStatus(k, val);
+          const statusClass = status === 'green' ? 'kpi-green' : status === 'yellow' ? 'kpi-yellow' : status === 'red' ? 'kpi-red' : 'kpi-empty';
+          const badgeHtml = status === 'green'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-slate-950">GREEN • PASS</span>'
+            : status === 'yellow'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">YELLOW • ALERT</span>'
+              : status === 'red'
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">RED • OVER</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300">NO DATA</span>';
+
+          const displayVal = val !== null ? `${val.toLocaleString()} <span class="text-xs font-normal text-slate-300">${k.unit}</span>` : '--';
+
+          return `
+            <div onclick="selectKpi('${k.id}')" class="${statusClass} rounded-2xl p-4 cursor-pointer transition transform hover:-translate-y-0.5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-bold text-slate-200 truncate"><i class="fa-solid ${k.icon} mr-1.5" style="color:${k.color}"></i>${k.label}</span>
+                ${badgeHtml}
+              </div>
+              <div class="text-2xl font-black font-mono text-white tracking-tight my-1">${displayVal}</div>
+              <div class="text-[11px] text-slate-400 flex items-center justify-between">
+                <span>${k.targetLabel}</span>
+                <span class="text-cyan-300 font-semibold">${selectedMonth === 'ALL' ? 'สะสม/เฉลี่ยทั้งปี' : 'รายเดือน'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Destroy previous Chart.js instances before re-rendering
+      Object.values(chartInstances).forEach(ch => {
+        if (ch && typeof ch.destroy === 'function') ch.destroy();
+      });
+      chartInstances = {};
+
+      Chart.defaults.color = '#cbd5e1';
+      Chart.defaults.font.family = "'Prompt', 'Inter', sans-serif";
+      const monthLabels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+      // 1. VERTICAL BAR CHART (Selected KPI)
+      const activeKpi = KPI_CATEGORIES.find(k => k.id === selectedKpiId) || KPI_CATEGORIES[0];
+      const activeSeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear][activeKpi.id]) || Array(12).fill(null);
+      const barTitleEl = document.getElementById('bar-chart-title');
+      const barTargetEl = document.getElementById('bar-chart-target-badge');
+      if (barTitleEl) barTitleEl.textContent = `กราฟแท่ง: ${activeKpi.label} (${selectedYear})`;
+      if (barTargetEl) barTargetEl.textContent = activeKpi.targetLabel;
+
+      chartInstances.verticalBar = new Chart(document.getElementById('verticalBarChart'), {
+        type: 'bar',
+        data: {
+          labels: monthLabels,
+          datasets: [{
+            label: `${activeKpi.label} (${activeKpi.unit})`,
+            data: activeSeries,
+            backgroundColor: monthLabels.map((_, idx) =>
+              selectedMonth !== 'ALL' && selectedMonth === idx ? '#fbbf24' : activeKpi.color
+            ),
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.07)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // 2. DONUT CHART
+      const bdAVal = getMetricValue('bd_a', selectedYear, selectedMonth) || 0;
+      const bdBVal = getMetricValue('bd_b', selectedYear, selectedMonth) || 0;
+      const repCost = getMetricValue('repair_cost', selectedYear, selectedMonth) || 0;
+      const pmCost = getMetricValue('pm_cost', selectedYear, selectedMonth) || 0;
+
+      chartInstances.donut = new Chart(document.getElementById('donutChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['BD Rank A (Case)', 'BD Rank B (Case)', 'Repair Cost (MB)', 'PM Cost (MB)'],
+          datasets: [{
+            data: hasAnyData ? [bdAVal, bdBVal, repCost, pmCost] : [0, 0, 0, 0],
+            backgroundColor: ['#f43f5e', '#fb923c', '#f59e0b', '#06b6d4'],
+            borderColor: '#0f172a',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }
+        }
+      });
+
+      // 3. HORIZONTAL BAR CHART (Reads Top 5 Machines from Performance1 sheet, ranked highest to lowest)
+      const groupedTopMachines = [];
+      (hasTopMachinesData ? topMachinesForYear : []).forEach(m => {
+        const key = String(m.name || '').trim().toLowerCase();
+        if (!key) return;
+        let existing = groupedTopMachines.find(item => item.name.trim().toLowerCase() === key);
+        if (!existing) {
+          existing = { name: String(m.name).trim(), monthly: Array(12).fill(null) };
+          groupedTopMachines.push(existing);
+        }
+        for (let idx = 0; idx < 12; idx++) {
+          const cellVal = m.monthly && typeof m.monthly[idx] === 'number' && !Number.isNaN(m.monthly[idx])
+            ? m.monthly[idx]
+            : null;
+          if (cellVal !== null) {
+            existing.monthly[idx] = (existing.monthly[idx] || 0) + cellVal;
+          }
+        }
+      });
+
+      const rankedMachines = groupedTopMachines
+        .map(m => {
+          let val = 0;
+          if (selectedMonth === 'ALL') {
+            const validVals = m.monthly.filter(v => typeof v === 'number' && !Number.isNaN(v));
+            val = validVals.length > 0 ? Math.round(validVals.reduce((a, b) => a + b, 0) * 100) / 100 : 0;
+          } else {
+            const mVal = m.monthly[selectedMonth];
+            val = (typeof mVal === 'number' && !Number.isNaN(mVal)) ? mVal : 0;
+          }
+          return { name: m.name, value: val };
+        })
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 5);
+
+      const hBadge = document.getElementById('horizontal-chart-badge');
+      if (hBadge) {
+        hBadge.textContent = yearData.top_machines_synced
+          ? 'Top 5 Machines (ซิงค์สดจาก Performance1)'
+          : (rankedMachines.length > 0 ? 'Top 5 Machines (Performance1)' : 'ยังไม่มีข้อมูลใน Sheet');
+      }
+
+      const machineLabels = rankedMachines.length > 0
+        ? rankedMachines.map(m => m.name)
+        : ['ไม่มีข้อมูลเครื่องจักร'];
+
+      const machineValues = rankedMachines.length > 0
+        ? rankedMachines.map(m => m.value)
+        : [0];
+
+      chartInstances.horizontalBar = new Chart(document.getElementById('horizontalBarChart'), {
+        type: 'bar',
+        data: {
+          labels: machineLabels,
+          datasets: [{
+            label: selectedMonth === 'ALL' ? `รวมทั้งปี ${selectedYear} (ครั้ง)` : `เดือนที่เลือก ${selectedYear} (ครั้ง)`,
+            data: machineValues,
+            backgroundColor: ['#ec4899', '#8b5cf6', '#06b6d4', '#f59e0b', '#10b981'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.07)' } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // 4. GROUPED / STACKED BAR CHART
+      const repairSeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].repair_cost) || Array(12).fill(null);
+      const pmSeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].pm_cost) || Array(12).fill(null);
+
+      chartInstances.groupedStacked = new Chart(document.getElementById('groupedStackedChart'), {
+        type: 'bar',
+        data: {
+          labels: monthLabels,
+          datasets: [
+            {
+              label: 'Repair Cost (MB)',
+              data: repairSeries,
+              backgroundColor: '#f59e0b',
+              borderRadius: 6
+            },
+            {
+              label: 'PM Cost (MB)',
+              data: pmSeries,
+              backgroundColor: '#3b82f6',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 12 } } },
+          scales: {
+            x: { stacked: isStackedMode, grid: { display: false } },
+            y: { stacked: isStackedMode, beginAtZero: true, grid: { color: 'rgba(255,255,255,0.07)' } }
+          }
+        }
+      });
+
+      // 5. LINE CHART
+      const mtbfASeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].mtbf_a) || Array(12).fill(null);
+      const mttrASeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].mttr_a) || Array(12).fill(null);
+
+      chartInstances.lineTrend = new Chart(document.getElementById('lineTrendChart'), {
+        type: 'line',
+        data: {
+          labels: monthLabels,
+          datasets: [
+            {
+              label: 'MTBF Rank A (Hrs)',
+              data: mtbfASeries,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.15)',
+              tension: 0.35,
+              fill: true,
+              yAxisID: 'y'
+            },
+            {
+              label: 'MTTR Rank A (Mins)',
+              data: mttrASeries,
+              borderColor: '#ec4899',
+              backgroundColor: 'rgba(236, 72, 153, 0.15)',
+              tension: 0.35,
+              fill: false,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 12 } } },
+          scales: {
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: false,
+              grid: { color: 'rgba(255,255,255,0.07)' },
+              title: { display: true, text: 'MTBF (Hrs)', color: '#10b981' }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'MTTR (Mins)', color: '#ec4899' }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function toggleStackedMode() {
+      isStackedMode = !isStackedMode;
+      updateAllChartsAndCards();
+      showToast(`เปลี่ยนรูปแบบกราฟเป็น ${isStackedMode ? 'Stacked Bar Chart' : 'Grouped Bar Chart'}`, 'info');
+    }
+
+    // 6. TRAINING & COMPONENT VIEWS
+    function renderTrainingCourses() {
+      const trainingCourses = [
+        { code: 'TRN-501', title: 'Autonomous Maintenance & TPM Step 1-3', date: '15 มี.ค. ' + selectedYear, trainer: 'อ.สมชาย (TPM Specialist)', progress: 100, status: 'เสร็จสิ้น' },
+        { code: 'TRN-502', title: 'Predictive Maintenance: Vibration & Thermal Analysis', date: '22 พ.ค. ' + selectedYear, trainer: 'วิศวกรอาวุโส MFG.5', progress: 85, status: 'กำลังอบรม' },
+        { code: 'TRN-503', title: 'PLC Mitsubishi & Servo Motor Troubleshooting', date: '10 ส.ค. ' + selectedYear, trainer: 'ทีม Automation', progress: 60, status: 'เปิดลงทะเบียน' },
+        { code: 'TRN-504', title: 'Zero Breakdown & Root Cause Analysis (Why-Why)', date: '18 ต.ค. ' + selectedYear, trainer: 'ผจก.แผนก Maintenance', progress: 40, status: 'เปิดลงทะเบียน' }
+      ];
+
+      const grid = document.getElementById('training-courses-grid');
+      grid.innerHTML = trainingCourses.map(c => `
+        <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700 hover:border-emerald-400 transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-mono font-bold text-emerald-400">${c.code}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-semibold">${c.status}</span>
+            </div>
+            <h4 class="font-bold text-white text-sm">${c.title}</h4>
+            <p class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-user-tie mr-1"></i> ${c.trainer}</p>
+            <p class="text-xs text-cyan-300 mt-0.5"><i class="fa-solid fa-calendar mr-1"></i> วันที่: ${c.date}</p>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span>ความคืบหน้า</span>
+              <span class="font-bold text-emerald-300">${c.progress}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-3">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width: ${c.progress}%"></div>
+            </div>
+            <button type="button" onclick="showToast('ลงทะเบียนอบรมหลักสูตร ${c.code} สำเร็จ!', 'success')" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500 text-emerald-200 hover:text-slate-950 border border-emerald-400/50 transition">
+              ลงทะเบียน / บันทึกผลการอบรม
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const machineComponents = [
+      { id: 'CMP-01', machine: 'CNC Machining Center #01', part: 'High-Speed Spindle Bearing', rank: 'Rank A', health: 92, stock: 4, status: 'Normal' },
+      { id: 'CMP-02', machine: 'Hydraulic Press #04', part: 'Main Servo Proportional Valve', rank: 'Rank A', health: 68, stock: 2, status: 'Warning (เตรียมเปลี่ยน)' },
+      { id: 'CMP-03', machine: '6-Axis Welding Robot #02', part: 'Axis-3 Harmonic Drive Gear', rank: 'Rank A', health: 88, stock: 3, status: 'Normal' },
+      { id: 'CMP-04', machine: 'Main Conveyor Line #07', part: '3-Phase Inverter & Motor 5kW', rank: 'Rank B', health: 45, stock: 1, status: 'Critical (ใกล้ครบอายุ)' },
+      { id: 'CMP-05', machine: 'Auto Packaging Unit #03', part: 'Pneumatic Cylinder & Solenoid', rank: 'Rank B', health: 95, stock: 12, status: 'Normal' },
+      { id: 'CMP-06', machine: 'Chiller Cooling Tower #01', part: 'Heat Exchanger Pump Seal', rank: 'Rank B', health: 79, stock: 5, status: 'Normal' }
+    ];
+
+    function renderComponents(rankFilter) {
+      const list = rankFilter === 'ALL' ? machineComponents : machineComponents.filter(c => c.rank === rankFilter);
+      const grid = document.getElementById('components-grid');
+      grid.innerHTML = list.map(c => {
+        const barColor = c.health > 80 ? 'bg-emerald-400' : c.health > 60 ? 'bg-amber-400' : 'bg-rose-500';
+        return `
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700 hover:border-blue-400 transition space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-blue-300">${c.id}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${c.rank === 'Rank A' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">${c.rank}</span>
+            </div>
+            <div>
+              <h4 class="font-bold text-white text-sm">${c.part}</h4>
+              <p class="text-xs text-slate-400">${c.machine}</p>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">อายุการใช้งานคงเหลือ (Health)</span>
+                <span class="font-bold text-white">${c.health}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${barColor}" style="width: ${c.health}%"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+              <span class="text-cyan-300">Spare Stock: <strong>${c.stock} ชิ้น</strong></span>
+              <span class="font-semibold ${c.health < 60 ? 'text-rose-400' : 'text-emerald-400'}">${c.status}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterComponents(rank) {
+      renderComponents(rank);
+    }
+
+    // 7. MACHINE SPOT-THE-DIFFERENCE GAME
+    const anomalies = [
+      { id: 1, x: 115, y: 95, r: 28, title: 'เกจความดันเกินพิกัด (Over Pressure)', desc: 'เข็มเกจชี้โซนสีแดง (12 Bar) ปกติต้องอยู่ที่ 6 Bar' },
+      { id: 2, x: 255, y: 145, r: 30, title: 'ฝาครอบมอเตอร์เปิด & น็อตหลุด', desc: 'น็อตยึดฝาครอบหายไป 2 ตัว เสี่ยงต่อการสั่นสะเทือน' },
+      { id: 3, x: 385, y: 105, r: 28, title: 'วาล์วท่อลมถูกปิดผิดตำแหน่ง', desc: 'มือหมุนวาล์วขวางท่อ (สีแดง) ปกติต้องเปิดขนานท่อ (สีเขียว)' },
+      { id: 4, x: 185, y: 255, r: 32, title: 'น้ำมันไฮดรอลิกรั่วซึมใต้ฐาน', desc: 'พบรอยคราบน้ำมันรั่วซึมบริเวณซีลกระบอกสูบ' },
+      { id: 5, x: 365, y: 235, r: 30, title: 'สายไฟเซนเซอร์ชำรุด/หลุด', desc: 'สายไฟเซนเซอร์ขาดออกจากกล่อง Junction Box' }
+    ];
+
+    let foundIds = [];
+    let gameSeconds = 0;
+    let gameInterval = null;
+
+    function buildMachineSVG(isAbnormal) {
+      return `
+        <defs>
+          <pattern id="grid-${isAbnormal ? 'ab' : 'nm'}" width="25" height="25" patternUnits="userSpaceOnUse">
+            <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="500" height="320" fill="url(#grid-${isAbnormal ? 'ab' : 'nm'})" />
+        <rect x="50" y="250" width="400" height="28" rx="6" fill="#334155" stroke="#64748b" stroke-width="2" />
+        <rect x="70" y="278" width="40" height="18" fill="#1e293b" />
+        <rect x="390" y="278" width="40" height="18" fill="#1e293b" />
+        <rect x="80" y="65" width="320" height="185" rx="14" fill="#1e293b" stroke="#06b6d4" stroke-width="2.5" />
+        <rect x="95" y="80" width="110" height="150" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+
+        <!-- Spot 1: Gauge -->
+        <circle cx="115" cy="95" r="20" fill="#f8fafc" stroke="#334155" stroke-width="3" />
+        <path d="M 102 95 A 13 13 0 0 1 128 95" fill="none" stroke="#10b981" stroke-width="3" />
+        <path d="M 122 85 A 13 13 0 0 1 128 95" fill="none" stroke="#ef4444" stroke-width="3.5" />
+        ${isAbnormal
+          ? `<line x1="115" y1="95" x2="128" y2="87" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />`
+          : `<line x1="115" y1="95" x2="112" y2="80" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />`
+        }
+        <circle cx="115" cy="95" r="3" fill="#0f172a" />
+
+        <!-- Control Panel -->
+        <rect x="145" y="82" width="50" height="34" rx="4" fill="#0284c7" />
+        <rect x="150" y="87" width="40" height="10" fill="#38bdf8" />
+        <circle cx="155" cy="106" r="3" fill="#10b981" />
+        <circle cx="167" cy="106" r="3" fill="#f59e0b" />
+
+        <!-- Spot 2: Motor & Bolts -->
+        <rect x="220" y="110" width="80" height="75" rx="8" fill="#3b82f6" stroke="#93c5fd" stroke-width="2" />
+        <line x1="230" y1="125" x2="290" y2="125" stroke="#1d4ed8" stroke-width="3" />
+        <line x1="230" y1="140" x2="290" y2="140" stroke="#1d4ed8" stroke-width="3" />
+        <line x1="230" y1="155" x2="290" y2="155" stroke="#1d4ed8" stroke-width="3" />
+        ${isAbnormal
+          ? `<rect x="224" y="114" width="72" height="68" rx="6" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5 3" transform="rotate(6 255 145)" />
+             <circle cx="228" cy="118" r="3.5" fill="#0f172a" />
+             <circle cx="292" cy="177" r="3.5" fill="#0f172a" />`
+          : `<circle cx="228" cy="118" r="3.5" fill="#e2e8f0" />
+             <circle cx="292" cy="118" r="3.5" fill="#e2e8f0" />
+             <circle cx="228" cy="177" r="3.5" fill="#e2e8f0" />
+             <circle cx="292" cy="177" r="3.5" fill="#e2e8f0" />`
+        }
+
+        <!-- Spot 3: Valve -->
+        <path d="M 300 135 L 385 135 L 385 80" fill="none" stroke="#94a3b8" stroke-width="10" />
+        ${isAbnormal
+          ? `<rect x="367" y="100" width="36" height="9" rx="3" fill="#ef4444" stroke="#fecaca" stroke-width="1.5" />`
+          : `<rect x="380" y="87" width="9" height="36" rx="3" fill="#10b981" stroke="#a7f3d0" stroke-width="1.5" />`
+        }
+
+        <!-- Spot 4: Oil Leak -->
+        <rect x="165" y="170" width="35" height="80" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5" />
+        ${isAbnormal
+          ? `<ellipse cx="185" cy="256" rx="34" ry="8" fill="#f59e0b" opacity="0.9" />
+             <circle cx="178" cy="242" r="4" fill="#f59e0b" />
+             <circle cx="192" cy="247" r="3" fill="#f59e0b" />`
+          : ``
+        }
+
+        <!-- Spot 5: Sensor Wire -->
+        <rect x="340" y="195" width="42" height="36" rx="5" fill="#475569" stroke="#cbd5e1" stroke-width="1.5" />
+        ${isAbnormal
+          ? `<path d="M 361 231 Q 355 248 345 245" fill="none" stroke="#ef4444" stroke-width="3.5" />
+             <path d="M 375 248 Q 385 240 395 246" fill="none" stroke="#ef4444" stroke-width="3.5" />`
+          : `<path d="M 361 231 L 361 245 L 400 245" fill="none" stroke="#facc15" stroke-width="3.5" />`
+        }
+
+        ${isAbnormal ? anomalies.map(a => foundIds.includes(a.id) ? `
+          <circle cx="${a.x}" cy="${a.y}" r="${a.r}" fill="rgba(16, 185, 129, 0.25)" stroke="#10b981" stroke-width="3.5" />
+          <text x="${a.x}" y="${a.y - a.r - 5}" text-anchor="middle" fill="#34d399" font-size="12" font-weight="bold">✓ จุดที่ ${a.id}</text>
+        ` : '').join('') : ''}
+      `;
+    }
+
+    function resetMachineGame() {
+      foundIds = [];
+      gameSeconds = 0;
+      clearInterval(gameInterval);
+      document.getElementById('game-found-count').textContent = '0';
+      document.getElementById('game-timer').textContent = '00:00';
+
+      document.getElementById('svg-machine-normal').innerHTML = buildMachineSVG(false);
+      const abnormalSvg = document.getElementById('svg-machine-abnormal');
+      abnormalSvg.innerHTML = buildMachineSVG(true);
+      renderGameChecklist();
+
+      gameInterval = setInterval(() => {
+        gameSeconds++;
+        const mins = String(Math.floor(gameSeconds / 60)).padStart(2, '0');
+        const secs = String(gameSeconds % 60).padStart(2, '0');
+        document.getElementById('game-timer').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    document.getElementById('svg-machine-abnormal').addEventListener('click', (e) => {
+      const svg = e.currentTarget;
+      const rect = svg.getBoundingClientRect();
+      const scaleX = 500 / rect.width;
+      const scaleY = 320 / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      let hitAnomaly = null;
+      for (const a of anomalies) {
+        if (Math.hypot(clickX - a.x, clickY - a.y) <= a.r + 8) {
+          hitAnomaly = a;
+          break;
+        }
+      }
+
+      if (hitAnomaly) {
+        if (!foundIds.includes(hitAnomaly.id)) {
+          foundIds.push(hitAnomaly.id);
+          document.getElementById('game-found-count').textContent = foundIds.length;
+          svg.innerHTML = buildMachineSVG(true);
+          renderGameChecklist();
+          showToast(`พบจุดผิดปกติที่ ${hitAnomaly.id}: ${hitAnomaly.title}`, 'success');
+
+          if (foundIds.length === anomalies.length) {
+            clearInterval(gameInterval);
+            showToast(`ยอดเยี่ยม! ตรวจพบครบทั้ง 5 จุดภายใน ${document.getElementById('game-timer').textContent}`, 'success');
+          }
+        } else {
+          showToast(`คุณตรวจพบ "${hitAnomaly.title}" ไปแล้ว`, 'info');
+        }
+      } else {
+        showToast('จุดนี้เครื่องจักรทำงานปกติ ลองสังเกตเปรียบเทียบกับภาพซ้ายอีกครั้ง!', 'warning');
+      }
+    });
+
+    function renderGameChecklist() {
+      const list = document.getElementById('game-checklist');
+      list.innerHTML = anomalies.map(a => {
+        const found = foundIds.includes(a.id);
+        return `
+          <div class="p-3 rounded-xl border text-xs transition ${
+            found
+              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+              : 'bg-slate-950/80 border-slate-800 text-slate-500'
+          }">
+            <div class="font-bold flex items-center justify-between mb-1">
+              <span>จุดที่ ${a.id}</span>
+              <span>${found ? '<i class="fa-solid fa-circle-check text-emerald-400"></i> พบแล้ว' : '<i class="fa-regular fa-circle"></i> รอค้นหา'}</span>
+            </div>
+            <div class="font-semibold text-white">${found ? a.title : '??? (คลิกบนภาพขวา)'}</div>
+            <div class="text-[11px] mt-0.5 opacity-85">${found ? a.desc : 'สังเกตความแตกต่างของเกจ วาล์ว น็อต น้ำมัน และสายไฟ'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 8. INIT
+    function initDashboard() {
+      renderSidebarControls();
+      updateAllChartsAndCards();
+      // Automatically pull the latest live data from the published Google Sheet on login
+      syncGoogleSheetData(true);
+    }
+  </script>
+</body>
+</html>
