@@ -126,7 +126,7 @@
             <input
               type="password"
               id="login-password"
-              placeholder="กรอกรหัสผ่าน (พนักงานเริ่มต้น 1234 / Admin 12345)"
+              placeholder="กรอกรหัสผ่านของท่าน"
               class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-400/30 outline-none text-white text-lg tracking-widest transition"
               required
             />
@@ -150,13 +150,11 @@
         <div class="flex items-center justify-between">
           <span><i class="fa-solid fa-shield-halved text-amber-400 mr-1"></i> กรอกผิด 3 ครั้ง ล็อกทันที</span>
           <button type="button" onclick="resetAdminCredentials()" class="text-amber-300 hover:text-amber-200 underline font-semibold">
-            รีเซ็ต Admin เป็น 12345
+            รีเซ็ตบัญชี Admin
           </button>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 space-y-1 text-[11px]">
-          <p class="text-slate-300 font-semibold">บัญชีเริ่มต้นในระบบ:</p>
-          <p>• <span class="text-amber-300 font-mono font-bold">9999999</span> (Admin) | รหัสผ่าน: <span class="text-cyan-300 font-mono font-bold">12345</span></p>
-          <p>• <span class="text-emerald-300 font-mono font-bold">1000001</span> (พนักงาน Maintenance) | รหัสผ่าน: <span class="text-cyan-300 font-mono font-bold">1234</span></p>
+        <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 text-[11px] text-slate-400">
+          <i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> หากลืมรหัสผ่านหรือบัญชีถูกล็อก กรุณาติดต่อผู้ดูแลระบบ (Admin) แผนก Maintenance
         </div>
       </div>
     </div>
@@ -264,6 +262,20 @@
           </span>
           <span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-400 text-slate-950 font-extrabold">PLAY</span>
         </button>
+
+        <a
+          href="file:///C:/Users/pe_mfg5/Downloads/zero_bd_machines_plan_2026_2030_mt_dashboard%20V6.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="closeMobileMenu(); showToast('กำลังเปิดหน้า Zero BD Machines Plan 2026-2030 V6...', 'info');"
+          class="w-full p-3 rounded-xl font-bold text-left text-xs flex items-center justify-between bg-gradient-to-r from-amber-500/30 via-orange-500/25 to-cyan-500/25 hover:from-amber-400/40 hover:to-cyan-400/35 border border-amber-400/60 text-amber-100 transition shadow-md"
+        >
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold"><i class="fa-solid fa-bolt"></i></span>
+            <span>Zero BD Machines Plan V6</span>
+          </span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-amber-300"></i>
+        </a>
       </div>
     </aside>
 
@@ -313,7 +325,7 @@
               (<span id="current-role-badge" class="text-amber-300 font-semibold">User</span>)
             </span>
             <span id="live-sync-status" class="text-emerald-300 font-medium">
-              <i class="fa-solid fa-circle-dot text-emerald-400 mr-1"></i> เชื่อมต่อ Google Sheet อัตโนมัติ (gid=329433009)
+              <i class="fa-solid fa-circle-dot text-emerald-400 mr-1"></i> เชื่อมต่อ Google Sheet อัตโนมัติ (1QRzeI09... / gid=329433009)
             </span>
           </div>
         </div>
@@ -401,9 +413,9 @@
         <!-- Charts Row 2: Horizontal Bar Chart + Grouped/Stacked Bar Chart -->
         <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
           <div class="glass-card rounded-3xl p-5 border border-slate-800 shadow-xl">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="font-bold text-base text-white">กราฟแท่งแนวนอน (Horizontal Bar Chart)</h3>
-              <span class="text-xs text-amber-300 font-semibold">Top 5 Machines</span>
+              <span id="horizontal-chart-badge" class="text-xs text-amber-300 font-semibold">Top 5 Machines (ซิงค์จาก Sheet)</span>
             </div>
             <div class="h-72 w-full">
               <canvas id="horizontalBarChart"></canvas>
@@ -412,9 +424,9 @@
 
           <div class="glass-card rounded-3xl p-5 border border-slate-800 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h3 class="font-bold text-base text-white">Grouped / Stacked Bar Chart (ค่าใช้จ่ายซ่อมบำรุง)</h3>
-              <button type="button" onclick="toggleStackedMode()" class="px-3 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/50 text-fuchsia-200 text-xs font-bold transition">
-                <i class="fa-solid fa-layer-group mr-1"></i> สลับ Grouped / Stacked
+              <h3 class="font-bold text-base text-white">Grouped / Stacked Bar Chart (เปรียบเทียบค่าใช้จ่าย)</h3>
+              <button type="button" onclick="toggleStackedMode()" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-bold transition">
+                สลับ Grouped / Stacked
               </button>
             </div>
             <div class="h-72 w-full">
@@ -559,8 +571,8 @@
         </div>
 
         <div>
-          <label class="block font-bold text-cyan-300 mb-1">Google Sheet Published URL (pubhtml หรือ pub?output=csv):</label>
-          <input id="gsheet-csv-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml?gid=329433009&single=true" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 outline-none text-white text-xs" />
+          <label class="block font-bold text-cyan-300 mb-1">Google Sheet URL (รองรับทั้งลิงก์ Edit ปกติ และลิงก์ Publish):</label>
+          <input id="gsheet-csv-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/1QRzeI09sHQzhaLFXS04i86T8kV-2XKnpz4qhsW4gY8c/edit?gid=329433009" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 outline-none text-white text-xs" />
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -568,7 +580,7 @@
             <i class="fa-solid fa-cloud-arrow-down"></i> บันทึกและดึงข้อมูลล่าสุดทันที
           </button>
           <button type="button" onclick="resetToDefaultSheetURL()" class="px-4 py-2.5 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
-            ใช้ลิงก์เริ่มต้น (gid=329433009)
+            ใช้ลิงก์ชีตหลัก (gid=329433009)
           </button>
         </div>
       </div>
@@ -630,7 +642,10 @@
   <script>
     // 1. AUTHENTICATION & USER MANAGEMENT
     const STORAGE_USERS_KEY = 'mfg5_mt_users_v2';
-    const STORAGE_GSHEET_KEY = 'mfg5_mt_gsheet_url_v2';
+    const STORAGE_GSHEET_KEY = 'mfg5_mt_gsheet_url_v3';
+    const SHEET_FILE_ID = '1QRzeI09sHQzhaLFXS04i86T8kV-2XKnpz4qhsW4gY8c';
+    const SHEET_GID = '329433009';
+    const DEFAULT_EDIT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_FILE_ID}/edit?gid=${SHEET_GID}#gid=${SHEET_GID}`;
     const DEFAULT_PUBLISHED_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNYgsRj5KDwQcO8ctuL8GrO8-E6A2R1d15JQT3v4JcI2mXs3x1AfZ_fided2c1NMFobkkMls1VbQs2/pubhtml?gid=329433009&single=true';
     const ADMIN_DEFAULT_PWD = '12345';
 
@@ -677,8 +692,8 @@
       }
       saveUsersDB();
       document.getElementById('login-emp-id').value = '9999999';
-      document.getElementById('login-password').value = ADMIN_DEFAULT_PWD;
-      showToast('รีเซ็ตบัญชี Admin (9999999) เป็นรหัสผ่าน 12345 และปลดล็อกเรียบร้อยแล้ว', 'success');
+      document.getElementById('login-password').value = '';
+      showToast('รีเซ็ตและปลดล็อกบัญชี Admin เรียบร้อยแล้ว กรุณากรอกรหัสผ่านเพื่อเข้าใช้งาน', 'success');
     }
 
     loadUsersDB();
@@ -950,7 +965,14 @@
           mttr_b: [132, 134, 134, 135, 136, 137, 137, 137, 137, 137, null, null],
           repair_cost: [0.55, 0.93, 0.85, 0.78, 0.41, 0.93, 0.73, 1.66, 1.17, 2.22, null, null],
           pm_cost: [2.77, 3.2, 4.23, 2.35, 4.01, 2.96, 2.65, 2.61, 2.64, 4.01, null, null],
-          inv_cost: [192.39, 192.16, 193.65, 191.54, 192.11, 192.14, 191.94, 194.69, 193.74, 193.08, null, null]
+          inv_cost: [192.39, 192.16, 193.65, 191.54, 192.11, 192.14, 191.94, 194.69, 193.74, 193.08, null, null],
+          top_machines: [
+            { name: 'PRESS-04 (Rank A)', monthly: [8, 7, 6, 8, 7, 5, 6, 7, 5, 6, null, null] },
+            { name: 'Coil Feed (Rank A)', monthly: [6, 5, 7, 6, 5, 4, 5, 6, 4, 5, null, null] },
+            { name: 'CONV-07 (Rank B)', monthly: [4, 5, 4, 3, 4, 3, 4, 3, 3, 2, null, null] },
+            { name: 'CONV-07 (Rank B)', monthly: [2, 3, 2, 2, 1, 2, 1, 2, 1, 1, null, null] },
+            { name: 'PACK-03 (Rank B)', monthly: [2, 1, 3, 2, 1, 2, 1, 2, 1, 1, null, null] }
+          ]
         },
         2027: createEmptyYearSeries(),
         2028: createEmptyYearSeries(),
@@ -961,29 +983,103 @@
 
     let mfg5Data = generateMFG5Dataset();
 
-    // Convert any Google Sheet pubhtml or pub link into a clean CSV export URL with cache-busting
-    function normalizeToCsvUrl(rawUrl, addCacheBuster = false) {
-      let clean = (rawUrl || DEFAULT_PUBLISHED_SHEET_URL).trim();
-      if (!clean) clean = DEFAULT_PUBLISHED_SHEET_URL;
+    // Extract Spreadsheet ID and GID from either /d/{id}/edit or /d/e/{pubId}/pubhtml
+    function parseSheetIdentifiers(rawUrl) {
+      const url = (rawUrl || DEFAULT_EDIT_SHEET_URL).trim();
+      const gidMatch = url.match(/[?#&]gid=(\d+)/);
+      const gid = gidMatch ? gidMatch[1] : SHEET_GID;
 
-      if (clean.includes('/pubhtml')) {
-        clean = clean.replace('/pubhtml', '/pub');
+      const directIdMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]{25,})/);
+      const pubIdMatch = url.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
+
+      return {
+        sheetId: directIdMatch ? directIdMatch[1] : SHEET_FILE_ID,
+        pubId: pubIdMatch ? pubIdMatch[1] : null,
+        gid
+      };
+    }
+
+    // Build direct CSV export URL (supports real-time /gviz/tq and /export?format=csv without 5-min pubhtml cache)
+    function buildLiveCsvCandidates(rawUrl) {
+      const { sheetId, pubId, gid } = parseSheetIdentifiers(rawUrl);
+      const ts = Date.now();
+      const urls = [];
+
+      if (sheetId) {
+        urls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}&_t=${ts}`);
+        urls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}&_t=${ts}`);
       }
-      if (!clean.includes('output=csv')) {
-        clean += (clean.includes('?') ? '&' : '?') + 'output=csv';
+      if (pubId) {
+        urls.push(`https://docs.google.com/spreadsheets/d/e/${pubId}/pub?gid=${gid}&single=true&output=csv&_t=${ts}`);
       }
-      if (addCacheBuster) {
-        clean += `&_t=${Date.now()}`;
-      }
-      return clean;
+      urls.push(`https://docs.google.com/spreadsheets/d/e/2PACX-1vQNYgsRj5KDwQcO8ctuL8GrO8-E6A2R1d15JQT3v4JcI2mXs3x1AfZ_fided2c1NMFobkkMls1VbQs2/pub?gid=${gid}&single=true&output=csv&_t=${ts}`);
+      return urls;
+    }
+
+    // JSONP loader via Google Visualization API (bypasses browser CORS completely on file:// or GitHub Pages)
+    function fetchSheetViaJsonp(sheetId, gid) {
+      return new Promise((resolve, reject) => {
+        const callbackName = `gvizCallback_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement('script');
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timeoutId);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = (response) => {
+          cleanup();
+          if (!response || response.status === 'error' || !response.table) {
+            reject(new Error('Invalid gviz response'));
+            return;
+          }
+          const table = response.table;
+          const matrix = [];
+
+          // Include column labels if present
+          if (table.cols && table.cols.some(c => c && c.label)) {
+            matrix.push(table.cols.map(c => (c && c.label ? String(c.label).trim() : '')));
+          }
+
+          if (Array.isArray(table.rows)) {
+            for (const row of table.rows) {
+              const rowCells = (row.c || []).map(cell => {
+                if (!cell) return '';
+                if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') {
+                  return String(cell.f).trim();
+                }
+                if (cell.v !== undefined && cell.v !== null) {
+                  return String(cell.v).trim();
+                }
+                return '';
+              });
+              matrix.push(rowCells);
+            }
+          }
+          resolve(matrix);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP network error'));
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?gid=${gid}&tqx=responseHandler:${callbackName}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
     }
 
     function getSavedSheetUrl() {
       try {
         const saved = localStorage.getItem(STORAGE_GSHEET_KEY);
-        return saved && saved.trim() ? saved.trim() : DEFAULT_PUBLISHED_SHEET_URL;
+        return saved && saved.trim() ? saved.trim() : DEFAULT_EDIT_SHEET_URL;
       } catch (e) {
-        return DEFAULT_PUBLISHED_SHEET_URL;
+        return DEFAULT_EDIT_SHEET_URL;
       }
     }
 
@@ -1038,51 +1134,36 @@
     }
 
     function parseNumericCell(valStr) {
-      if (valStr === undefined || valStr === null) return null;
-      const cleaned = String(valStr).replace(/[<>฿%\s]/g, '').replace(/,/g, '');
-      if (cleaned === '' || cleaned === '-' || cleaned.toLowerCase() === 'null' || cleaned.toLowerCase() === 'n/a') {
-        return null;
-      }
-      const num = Number(cleaned);
+      if (valStr === null || valStr === undefined) return null;
+      const cleaned = String(valStr).replace(/,/g, '').replace(/%/g, '').trim();
+      if (!cleaned || cleaned === '-' || cleaned === '--' || cleaned.toLowerCase() === 'n/a') return null;
+      const num = parseFloat(cleaned);
       return Number.isNaN(num) ? null : num;
     }
 
-    function parseMonthYearHeader(cellText) {
-      const s = (cellText || '').trim().toLowerCase();
-      const monthMap = {
-        jan: 0, january: 0,
-        feb: 1, february: 1,
-        mar: 2, march: 2,
-        apr: 3, april: 3,
-        may: 4,
-        jun: 5, june: 5,
-        jul: 6, july: 6,
-        aug: 7, august: 7,
-        sep: 8, september: 8,
-        oct: 9, october: 9,
-        nov: 10, november: 10,
-        dec: 11, december: 11
-      };
-      const mMatch = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-_/]*(202[6-9]|2030|[2-3][0-9])\b/);
-      if (!mMatch) return null;
-      const monthIdx = monthMap[mMatch[1]];
-      let yr = parseInt(mMatch[2], 10);
+    function parseMonthYearHeader(headerText) {
+      const s = String(headerText || '').trim().toLowerCase();
+      if (!s) return null;
+      const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      const match = s.match(/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-_/]+(\d{2,4})$/);
+      if (!match) return null;
+      const monthIdx = monthNames.indexOf(match[1]);
+      let yr = parseInt(match[2], 10);
       if (yr < 100) yr += 2000;
-      if (monthIdx === undefined || !YEARS.includes(yr)) return null;
+      if (monthIdx === -1 || !YEARS.includes(yr)) return null;
       return { year: yr, month: monthIdx };
     }
 
-    // Apply parsed CSV table (supports Month-Year column headers like Jan-26..Oct-26, 12-month matrix, or long format)
-    function applySheetCsvToDataset(csvText) {
-      const rows = parseCsvRows(csvText);
-      if (rows.length === 0) return 0;
+    // Apply parsed 2D table matrix (works for both JSONP rows and CSV rows)
+    function applySheetMatrixToDataset(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return 0;
 
       mfg5Data = generateMFG5Dataset();
       let updatedCells = 0;
 
       // Detect column -> {year, month} map from header rows
       const colPeriodMap = {};
-      for (let r = 0; r < Math.min(6, rows.length); r++) {
+      for (let r = 0; r < Math.min(8, rows.length); r++) {
         for (let c = 0; c < rows[r].length; c++) {
           const parsedPeriod = parseMonthYearHeader(rows[r][c]);
           if (parsedPeriod && !colPeriodMap[c]) {
@@ -1092,44 +1173,54 @@
       }
 
       const hasPeriodHeaders = Object.keys(colPeriodMap).length > 0;
+      let inTopMachineSection = false;
 
       for (let r = 0; r < rows.length; r++) {
         const cols = rows[r];
-        if (cols.length < 2) continue;
+        if (!cols || cols.length < 2) continue;
 
-        // Format 1: Long table [Year, Month(1-12), KpiId/Name, Value]
-        const maybeYear = parseInt(cols[0], 10);
-        const maybeMonth = parseInt(cols[1], 10);
-        if (YEARS.includes(maybeYear) && maybeMonth >= 1 && maybeMonth <= 12 && cols.length >= 4) {
-          const kId = matchKpiIdFromLabel(cols[2]);
-          if (kId && mfg5Data[maybeYear] && mfg5Data[maybeYear][kId]) {
-            mfg5Data[maybeYear][kId][maybeMonth - 1] = parseNumericCell(cols[3]);
-            updatedCells++;
-            continue;
+        const firstColLower = String(cols[0] || '').trim().toLowerCase();
+        if (firstColLower.includes('top machine') || firstColLower.includes('top 5 machine') || firstColLower.includes('top5 machine') || firstColLower === 'machine name' || firstColLower === 'machine') {
+          inTopMachineSection = true;
+          // Also check if this header row itself defines month-year columns (e.g., Jan-26 .. Dec-30)
+          for (let c = 1; c < cols.length; c++) {
+            const parsedPeriod = parseMonthYearHeader(cols[c]);
+            if (parsedPeriod) {
+              colPeriodMap[c] = parsedPeriod;
+            }
           }
+          continue;
         }
-
-        // Format 2: Matrix / Performance1 row [KPI Name, Unit, Base, Target, Actual, Nov-25, Dec-25, Jan-26..Oct-26...]
-        let matchedKpiId = null;
-        for (let c = 0; c < Math.min(4, cols.length); c++) {
-          const foundId = matchKpiIdFromLabel(cols[c]);
-          if (foundId) {
-            matchedKpiId = foundId;
-            break;
-          }
-        }
-
-        if (matchedKpiId) {
-          if (hasPeriodHeaders) {
+        // Format 3: TOP 5 MACHINE matrix rows beneath Performance1
+        if (inTopMachineSection && cols[0] && String(cols[0]).trim() !== '') {
+          const machineLabel = String(cols[0]).trim();
+          const currentHasHeaders = Object.keys(colPeriodMap).length > 0;
+          if (currentHasHeaders) {
             for (const [colIdxStr, period] of Object.entries(colPeriodMap)) {
               const colIdx = parseInt(colIdxStr, 10);
-              if (colIdx < cols.length && mfg5Data[period.year] && mfg5Data[period.year][matchedKpiId]) {
-                mfg5Data[period.year][matchedKpiId][period.month] = parseNumericCell(cols[colIdx]);
-                updatedCells++;
+              if (colIdx < cols.length && mfg5Data[period.year]) {
+                const numVal = parseNumericCell(cols[colIdx]);
+                if (numVal !== null) {
+                  if (!mfg5Data[period.year].top_machines_synced) {
+                    mfg5Data[period.year].top_machines = [];
+                    mfg5Data[period.year].top_machines_synced = true;
+                  }
+                  if (!mfg5Data[period.year].top_machines) mfg5Data[period.year].top_machines = [];
+                  let mEntry = mfg5Data[period.year].top_machines.find(m => m.name.toLowerCase() === machineLabel.toLowerCase());
+                  if (!mEntry) {
+                    mEntry = { name: machineLabel, monthly: Array(12).fill(null) };
+                    mfg5Data[period.year].top_machines.push(mEntry);
+                  }
+                  const prevVal = mEntry.monthly[period.month];
+                  mEntry.monthly[period.month] = (typeof prevVal === 'number' && !Number.isNaN(prevVal))
+                    ? Math.round((prevVal + numVal) * 100) / 100
+                    : numVal;
+                  updatedCells++;
+                }
               }
             }
           } else {
-            // Fallback for plain 12-month row without explicit Jan-26 headers
+            // Fallback when machine values start directly in columns B..M (Jan..Dec)
             let monthStartCol = 1;
             while (monthStartCol < cols.length && cols[monthStartCol] !== '' && parseNumericCell(cols[monthStartCol]) === null && cols[monthStartCol] !== '-') {
               monthStartCol++;
@@ -1137,8 +1228,24 @@
             for (let m = 0; m < 12; m++) {
               const cellIdx = monthStartCol + m;
               if (cellIdx < cols.length) {
-                mfg5Data[2026][matchedKpiId][m] = parseNumericCell(cols[cellIdx]);
-                updatedCells++;
+                const numVal = parseNumericCell(cols[cellIdx]);
+                if (numVal !== null) {
+                  if (!mfg5Data[2026].top_machines_synced) {
+                    mfg5Data[2026].top_machines = [];
+                    mfg5Data[2026].top_machines_synced = true;
+                  }
+                  if (!mfg5Data[2026].top_machines) mfg5Data[2026].top_machines = [];
+                  let mEntry = mfg5Data[2026].top_machines.find(item => item.name.toLowerCase() === machineLabel.toLowerCase());
+                  if (!mEntry) {
+                    mEntry = { name: machineLabel, monthly: Array(12).fill(null) };
+                    mfg5Data[2026].top_machines.push(mEntry);
+                  }
+                  const prevVal = mEntry.monthly[m];
+                  mEntry.monthly[m] = (typeof prevVal === 'number' && !Number.isNaN(prevVal))
+                    ? Math.round((prevVal + numVal) * 100) / 100
+                    : numVal;
+                  updatedCells++;
+                }
               }
             }
           }
@@ -1146,6 +1253,10 @@
       }
 
       return updatedCells;
+    }
+
+    function applySheetCsvToDataset(csvText) {
+      return applySheetMatrixToDataset(parseCsvRows(csvText));
     }
 
     async function syncGoogleSheetData(isSilentAutoOrQuick = false) {
@@ -1158,44 +1269,75 @@
         localStorage.setItem(STORAGE_GSHEET_KEY, rawUrl);
       } catch (e) {}
 
-      const csvUrl = normalizeToCsvUrl(rawUrl, true);
+      const { sheetId, gid } = parseSheetIdentifiers(rawUrl);
       const statusEl = document.getElementById('live-sync-status');
       const refreshIcon = document.getElementById('quick-refresh-icon');
 
       if (refreshIcon) refreshIcon.classList.add('fa-spin');
       if (statusEl) {
-        statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-cyan-400 mr-1"></i> กำลังซิงค์ข้อมูลล่าสุดจาก Google Sheet...`;
+        statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-cyan-400 mr-1"></i> กำลังซิงค์ข้อมูลสดจาก Google Sheet (gid=${gid})...`;
       }
 
-      try {
-        const res = await fetch(csvUrl, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const csvText = await res.text();
-        const updatedCells = applySheetCsvToDataset(csvText);
+      let updatedCells = 0;
+      let syncSuccess = false;
 
+      // Method 1: Real-time Google Visualization JSONP (instant updates, zero CORS issues)
+      if (sheetId) {
+        try {
+          const matrix = await fetchSheetViaJsonp(sheetId, gid);
+          updatedCells = applySheetMatrixToDataset(matrix);
+          if (updatedCells > 0) {
+            syncSuccess = true;
+          }
+        } catch (jsonpErr) {
+          // Proceed to CSV fetch fallbacks
+        }
+      }
+
+      // Method 2: Direct CSV endpoints fallback
+      if (!syncSuccess) {
+        const candidates = buildLiveCsvCandidates(rawUrl);
+        for (const csvUrl of candidates) {
+          try {
+            const res = await fetch(csvUrl, { cache: 'no-store' });
+            if (!res.ok) continue;
+            const csvText = await res.text();
+            if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) continue;
+            updatedCells = applySheetCsvToDataset(csvText);
+            if (updatedCells > 0) {
+              syncSuccess = true;
+              break;
+            }
+          } catch (fetchErr) {
+            // Try next candidate URL
+          }
+        }
+      }
+
+      if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+
+      if (syncSuccess) {
         updateAllChartsAndCards();
         if (!isSilentAutoOrQuick) closeSheetModal();
 
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         if (statusEl) {
-          statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> ซิงค์ข้อมูลจาก Google Sheet ล่าสุดเมื่อ ${nowTime} (${updatedCells > 0 ? updatedCells + ' ช่องข้อมูล' : 'เชื่อมต่อแล้ว'})`;
+          statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> ซิงค์ข้อมูลสดจาก Google Sheet สำเร็จเมื่อ ${nowTime} (${updatedCells} ช่องข้อมูล)`;
         }
-        showToast(`อัปเดตข้อมูลล่าสุดจาก Google Sheet สำเร็จ (${nowTime})`, 'success');
-      } catch (err) {
+        showToast(`ดึงข้อมูลล่าสุดจาก Google Sheet สำเร็จ (${nowTime})`, 'success');
+      } else {
         if (statusEl) {
-          statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> ใช้ข้อมูลสำรองในเครื่อง (ตรวจสอบการเปิด Publish ของ Google Sheet)`;
+          statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> ยังดึงข้อมูลสดไม่ได้ (โปรดแชร์ชีตเป็น "ทุกคนที่มีลิงก์สามารถดูได้")`;
         }
-        showToast('ไม่สามารถดึงข้อมูล CSV จาก Google Sheet ได้ชั่วคราว กรุณาตรวจสอบการ Publish ชีต', 'warning');
-      } finally {
-        if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+        showToast('กรุณาตั้งค่าแชร์ใน Google Sheet เป็น "ทุกคนที่มีลิงก์ (Anyone with the link - Viewer)" เพื่อให้ซิงค์ได้ทันที', 'warning');
       }
     }
 
     function resetToDefaultSheetURL() {
       try {
-        localStorage.setItem(STORAGE_GSHEET_KEY, DEFAULT_PUBLISHED_SHEET_URL);
+        localStorage.setItem(STORAGE_GSHEET_KEY, DEFAULT_EDIT_SHEET_URL);
       } catch (e) {}
-      document.getElementById('gsheet-csv-url').value = DEFAULT_PUBLISHED_SHEET_URL;
+      document.getElementById('gsheet-csv-url').value = DEFAULT_EDIT_SHEET_URL;
       mfg5Data = generateMFG5Dataset();
       syncGoogleSheetData(false);
     }
@@ -1289,157 +1431,161 @@
     }
 
     function switchMainView(viewName) {
-      ['dashboard', 'training', 'component', 'game'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.add('hidden');
+      const views = ['dashboard', 'training', 'component', 'game'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
       });
-      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeEl = document.getElementById(`view-${viewName}`);
+      if (activeEl) activeEl.classList.remove('hidden');
 
       const backBtn = document.getElementById('back-to-dash-btn');
       const titleEl = document.getElementById('main-page-title');
 
       if (viewName === 'dashboard') {
-        backBtn.classList.add('hidden');
-        const activeKpi = KPI_CATEGORIES.find(k => k.id === selectedKpiId);
-        titleEl.textContent = `KPI Focus: ${activeKpi ? activeKpi.label : 'Maintenance Performance MFG.5'}`;
-        updateAllChartsAndCards();
+        if (backBtn) backBtn.classList.add('hidden');
+        const kpiObj = KPI_CATEGORIES.find(k => k.id === selectedKpiId) || KPI_CATEGORIES[0];
+        if (titleEl) titleEl.textContent = `ภาพรวมประสิทธิภาพแผนก Maintenance • ${kpiObj.label}`;
       } else {
-        backBtn.classList.remove('hidden');
-        clearInterval(gameInterval);
+        if (backBtn) backBtn.classList.remove('hidden');
         if (viewName === 'training') {
-          titleEl.textContent = 'ศูนย์ฝึกอบรมพนักงาน Maintenance (Training Center)';
+          if (titleEl) titleEl.textContent = 'ระบบอบรมพัฒนาทักษะช่างซ่อมบำรุง (Training Center)';
           renderTrainingCourses();
         } else if (viewName === 'component') {
-          titleEl.textContent = 'โครงสร้างชิ้นส่วนเครื่องจักร (Show Component MFG.5)';
+          if (titleEl) titleEl.textContent = 'ตรวจสอบชิ้นส่วนสำคัญของเครื่องจักร (Show Component)';
           renderComponents('ALL');
         } else if (viewName === 'game') {
-          titleEl.textContent = 'เกมจับผิดรูปภาพของเครื่องจักร (TPM Inspection Game)';
+          if (titleEl) titleEl.textContent = 'เกมจับผิดรูปภาพเครื่องจักร (Machine Inspection Game)';
           resetMachineGame();
         }
       }
       closeMobileMenu();
     }
 
-    // 5. SCORE KPI CARDS & 5 CHARTS
+    // 5. KPI SCORE CARDS & 5 CHARTS RENDERING
     let chartInstances = {};
 
     function getMetricValue(kpiId, year, monthKey) {
-      const arr = (mfg5Data[year] && mfg5Data[year][kpiId]) || Array(12).fill(null);
+      const yearObj = mfg5Data[year];
+      if (!yearObj || !Array.isArray(yearObj[kpiId])) return null;
+      const series = yearObj[kpiId];
       if (monthKey === 'ALL') {
-        const valid = arr.filter(v => typeof v === 'number' && !Number.isNaN(v));
+        const valid = series.filter(v => typeof v === 'number' && !Number.isNaN(v));
         if (valid.length === 0) return null;
+        if (kpiId === 'bd_a' || kpiId === 'bd_b' || kpiId === 'repair_cost' || kpiId === 'pm_cost') {
+          const sum = valid.reduce((a, b) => a + b, 0);
+          return Math.round(sum * 100) / 100;
+        }
         const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
-        return Math.round(avg * 10) / 10;
+        return Math.round(avg * 100) / 100;
       }
-      const val = arr[monthKey];
+      const val = series[monthKey];
       return (typeof val === 'number' && !Number.isNaN(val)) ? val : null;
     }
 
-    function evaluateKpiStatus(kpiObj, actualVal) {
-      if (actualVal === null || actualVal === undefined) {
-        return { status: 'empty', label: 'NO DATA (ว่างเปล่า)', badgeClass: 'bg-slate-600 text-slate-200' };
-      }
-      if (kpiObj.direction === 'lower_better') {
-        if (actualVal <= kpiObj.targetVal) return { status: 'green', label: 'ON TARGET (ดีเยี่ยม)', badgeClass: 'bg-emerald-500 text-slate-950' };
-        if (actualVal <= kpiObj.targetVal * 1.12) return { status: 'yellow', label: 'WARNING (เฝ้าระวัง)', badgeClass: 'bg-amber-400 text-slate-950' };
-        return { status: 'red', label: 'CRITICAL (เกินเป้าหมาย)', badgeClass: 'bg-rose-500 text-white' };
+    function evaluateKpiStatus(kpi, val) {
+      if (val === null || val === undefined) return 'empty';
+      const target = selectedMonth === 'ALL'
+        ? kpi.targetVal
+        : (['bd_a', 'bd_b', 'repair_cost', 'pm_cost'].includes(kpi.id) ? kpi.targetVal / 12 : kpi.targetVal);
+
+      if (kpi.direction === 'lower_better') {
+        if (val <= target) return 'green';
+        if (val <= target * 1.15 || (target === 0 && val <= 3)) return 'yellow';
+        return 'red';
       } else {
-        if (actualVal >= kpiObj.targetVal) return { status: 'green', label: 'ON TARGET (ดีเยี่ยม)', badgeClass: 'bg-emerald-500 text-slate-950' };
-        if (actualVal >= kpiObj.targetVal * 0.92) return { status: 'yellow', label: 'WARNING (เฝ้าระวัง)', badgeClass: 'bg-amber-400 text-slate-950' };
-        return { status: 'red', label: 'CRITICAL (ต่ำกว่าเป้า)', badgeClass: 'bg-rose-500 text-white' };
+        if (val >= target) return 'green';
+        if (val >= target * 0.92) return 'yellow';
+        return 'red';
       }
-    }
-
-    function renderScoreKpiCards() {
-      const grid = document.getElementById('kpi-score-cards-grid');
-      grid.innerHTML = KPI_CATEGORIES.map(k => {
-        const val = getMetricValue(k.id, selectedYear, selectedMonth);
-        const evalRes = evaluateKpiStatus(k, val);
-        const isSelected = k.id === selectedKpiId;
-
-        return `
-          <div onclick="selectKpi('${k.id}')" class="cursor-pointer rounded-2xl p-4 transition transform hover:-translate-y-1 kpi-${evalRes.status} ${isSelected ? 'ring-2 ring-white' : ''}">
-            <div class="flex items-center justify-between gap-1 mb-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${evalRes.badgeClass}">
-                ${evalRes.label}
-              </span>
-              <i class="fa-solid ${k.icon} text-base opacity-80"></i>
-            </div>
-            <div class="text-xs font-bold text-slate-200 truncate" title="${k.label}">${k.label}</div>
-            <div class="mt-2 flex items-baseline justify-between">
-              <div class="text-2xl font-extrabold text-white font-mono">
-                ${val === null ? '--' : val} <span class="text-xs font-normal text-slate-300">${val === null ? '' : k.unit}</span>
-              </div>
-              <div class="text-[11px] font-semibold text-slate-300">${k.targetLabel}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     function updateAllChartsAndCards() {
-      renderScoreKpiCards();
-
-      const activeKpi = KPI_CATEGORIES.find(k => k.id === selectedKpiId) || KPI_CATEGORIES[0];
-      const yearSeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear][activeKpi.id]) || Array(12).fill(null);
-      const hasAnyData = yearSeries.some(v => typeof v === 'number' && !Number.isNaN(v));
+      const yearData = mfg5Data[selectedYear] || createEmptyYearSeries();
+      const hasAnyData = KPI_CATEGORIES.some(k =>
+        Array.isArray(yearData[k.id]) && yearData[k.id].some(v => typeof v === 'number' && !Number.isNaN(v))
+      );
+      const topMachinesForYear = Array.isArray(yearData.top_machines) ? yearData.top_machines : [];
+      const hasTopMachinesData = topMachinesForYear.length > 0;
 
       const emptyBanner = document.getElementById('empty-year-banner');
-      if (!hasAnyData) {
-        emptyBanner.classList.remove('hidden');
-        document.getElementById('empty-year-label').textContent = selectedYear;
-      } else {
-        emptyBanner.classList.add('hidden');
+      if (emptyBanner) {
+        if (!hasAnyData) {
+          document.getElementById('empty-year-label').textContent = selectedYear;
+          emptyBanner.classList.remove('hidden');
+        } else {
+          emptyBanner.classList.add('hidden');
+        }
       }
 
-      const monthLabels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      // Render 9 Score KPI Cards (Red / Yellow / Green)
+      const cardsGrid = document.getElementById('kpi-score-cards-grid');
+      if (cardsGrid) {
+        cardsGrid.innerHTML = KPI_CATEGORIES.map(k => {
+          const val = getMetricValue(k.id, selectedYear, selectedMonth);
+          const status = evaluateKpiStatus(k, val);
+          const statusClass = status === 'green' ? 'kpi-green' : status === 'yellow' ? 'kpi-yellow' : status === 'red' ? 'kpi-red' : 'kpi-empty';
+          const badgeHtml = status === 'green'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-slate-950">GREEN • PASS</span>'
+            : status === 'yellow'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">YELLOW • ALERT</span>'
+              : status === 'red'
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">RED • OVER</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300">NO DATA</span>';
 
-      document.getElementById('bar-chart-title').textContent = `กราฟแท่ง: ${activeKpi.label} (ปี ${selectedYear})`;
-      document.getElementById('bar-chart-target-badge').textContent = activeKpi.targetLabel;
+          const displayVal = val !== null ? `${val.toLocaleString()} <span class="text-xs font-normal text-slate-300">${k.unit}</span>` : '--';
 
-      Object.values(chartInstances).forEach(ch => ch && ch.destroy());
+          return `
+            <div onclick="selectKpi('${k.id}')" class="${statusClass} rounded-2xl p-4 cursor-pointer transition transform hover:-translate-y-0.5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-bold text-slate-200 truncate"><i class="fa-solid ${k.icon} mr-1.5" style="color:${k.color}"></i>${k.label}</span>
+                ${badgeHtml}
+              </div>
+              <div class="text-2xl font-black font-mono text-white tracking-tight my-1">${displayVal}</div>
+              <div class="text-[11px] text-slate-400 flex items-center justify-between">
+                <span>${k.targetLabel}</span>
+                <span class="text-cyan-300 font-semibold">${selectedMonth === 'ALL' ? 'สะสม/เฉลี่ยทั้งปี' : 'รายเดือน'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Destroy previous Chart.js instances before re-rendering
+      Object.values(chartInstances).forEach(ch => {
+        if (ch && typeof ch.destroy === 'function') ch.destroy();
+      });
       chartInstances = {};
-
-      if (typeof Chart === 'undefined') return;
 
       Chart.defaults.color = '#cbd5e1';
       Chart.defaults.font.family = "'Prompt', 'Inter', sans-serif";
+      const monthLabels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 
-      // 1. VERTICAL BAR CHART
-      const barColors = yearSeries.map((val, idx) => {
-        if (val === null) return 'rgba(100, 116, 139, 0.25)';
-        const st = evaluateKpiStatus(activeKpi, val).status;
-        if (selectedMonth !== 'ALL' && selectedMonth === idx) return '#ffffff';
-        return st === 'green' ? '#10b981' : st === 'yellow' ? '#f59e0b' : '#ef4444';
-      });
+      // 1. VERTICAL BAR CHART (Selected KPI)
+      const activeKpi = KPI_CATEGORIES.find(k => k.id === selectedKpiId) || KPI_CATEGORIES[0];
+      const activeSeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear][activeKpi.id]) || Array(12).fill(null);
+      const barTitleEl = document.getElementById('bar-chart-title');
+      const barTargetEl = document.getElementById('bar-chart-target-badge');
+      if (barTitleEl) barTitleEl.textContent = `กราฟแท่ง: ${activeKpi.label} (${selectedYear})`;
+      if (barTargetEl) barTargetEl.textContent = activeKpi.targetLabel;
 
       chartInstances.verticalBar = new Chart(document.getElementById('verticalBarChart'), {
         type: 'bar',
         data: {
           labels: monthLabels,
-          datasets: [
-            {
-              label: `${activeKpi.label} (${activeKpi.unit})`,
-              data: yearSeries,
-              backgroundColor: barColors,
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.2)'
-            },
-            {
-              label: 'Target Line',
-              data: Array(12).fill(activeKpi.targetVal),
-              type: 'line',
-              borderColor: '#38bdf8',
-              borderDash: [6, 6],
-              borderWidth: 2,
-              pointRadius: 0
-            }
-          ]
+          datasets: [{
+            label: `${activeKpi.label} (${activeKpi.unit})`,
+            data: activeSeries,
+            backgroundColor: monthLabels.map((_, idx) =>
+              selectedMonth !== 'ALL' && selectedMonth === idx ? '#fbbf24' : activeKpi.color
+            ),
+            borderRadius: 8
+          }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { boxWidth: 12 } } },
+          plugins: { legend: { display: false } },
           scales: {
             y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.07)' } },
             x: { grid: { display: false } }
@@ -1448,43 +1594,87 @@
       });
 
       // 2. DONUT CHART
-      const bdA = getMetricValue('bd_a', selectedYear, selectedMonth) || 0;
-      const bdB = getMetricValue('bd_b', selectedYear, selectedMonth) || 0;
-      const repC = getMetricValue('repair_cost', selectedYear, selectedMonth) || 0;
-      const pmC = getMetricValue('pm_cost', selectedYear, selectedMonth) || 0;
+      const bdAVal = getMetricValue('bd_a', selectedYear, selectedMonth) || 0;
+      const bdBVal = getMetricValue('bd_b', selectedYear, selectedMonth) || 0;
+      const repCost = getMetricValue('repair_cost', selectedYear, selectedMonth) || 0;
+      const pmCost = getMetricValue('pm_cost', selectedYear, selectedMonth) || 0;
 
       chartInstances.donut = new Chart(document.getElementById('donutChart'), {
         type: 'doughnut',
         data: {
-          labels: ['Breakdown Rank A', 'Breakdown Rank B', 'Repair Cost (k฿)', 'PM Cost (k฿)'],
+          labels: ['BD Rank A (Case)', 'BD Rank B (Case)', 'Repair Cost (MB)', 'PM Cost (MB)'],
           datasets: [{
-            data: [bdA * 20, bdB * 15, repC, pmC],
-            backgroundColor: ['#f43f5e', '#f59e0b', '#06b6d4', '#8b5cf6'],
-            borderColor: '#090d16',
-            borderWidth: 3,
-            hoverOffset: 10
+            data: hasAnyData ? [bdAVal, bdBVal, repCost, pmCost] : [0, 0, 0, 0],
+            backgroundColor: ['#f43f5e', '#fb923c', '#f59e0b', '#06b6d4'],
+            borderColor: '#0f172a',
+            borderWidth: 3
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: {
-            legend: { position: 'bottom', labels: { padding: 14, boxWidth: 12 } }
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }
+        }
+      });
+
+      // 3. HORIZONTAL BAR CHART (Reads Top 5 Machines from Performance1 sheet, ranked highest to lowest)
+      const groupedTopMachines = [];
+      (hasTopMachinesData ? topMachinesForYear : []).forEach(m => {
+        const key = String(m.name || '').trim().toLowerCase();
+        if (!key) return;
+        let existing = groupedTopMachines.find(item => item.name.trim().toLowerCase() === key);
+        if (!existing) {
+          existing = { name: String(m.name).trim(), monthly: Array(12).fill(null) };
+          groupedTopMachines.push(existing);
+        }
+        for (let idx = 0; idx < 12; idx++) {
+          const cellVal = m.monthly && typeof m.monthly[idx] === 'number' && !Number.isNaN(m.monthly[idx])
+            ? m.monthly[idx]
+            : null;
+          if (cellVal !== null) {
+            existing.monthly[idx] = (existing.monthly[idx] || 0) + cellVal;
           }
         }
       });
 
-      // 3. HORIZONTAL BAR CHART
-      const factor = !hasAnyData ? 0 : (selectedMonth === 'ALL' ? 1 : (0.8 + (selectedMonth % 4) * 0.12));
+      const rankedMachines = groupedTopMachines
+        .map(m => {
+          let val = 0;
+          if (selectedMonth === 'ALL') {
+            const validVals = m.monthly.filter(v => typeof v === 'number' && !Number.isNaN(v));
+            val = validVals.length > 0 ? Math.round(validVals.reduce((a, b) => a + b, 0) * 100) / 100 : 0;
+          } else {
+            const mVal = m.monthly[selectedMonth];
+            val = (typeof mVal === 'number' && !Number.isNaN(mVal)) ? mVal : 0;
+          }
+          return { name: m.name, value: val };
+        })
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 5);
+
+      const hBadge = document.getElementById('horizontal-chart-badge');
+      if (hBadge) {
+        hBadge.textContent = yearData.top_machines_synced
+          ? 'Top 5 Machines (ซิงค์สดจาก Performance1)'
+          : (rankedMachines.length > 0 ? 'Top 5 Machines (Performance1)' : 'ยังไม่มีข้อมูลใน Sheet');
+      }
+
+      const machineLabels = rankedMachines.length > 0
+        ? rankedMachines.map(m => m.name)
+        : ['ไม่มีข้อมูลเครื่องจักร'];
+
+      const machineValues = rankedMachines.length > 0
+        ? rankedMachines.map(m => m.value)
+        : [0];
+
       chartInstances.horizontalBar = new Chart(document.getElementById('horizontalBarChart'), {
         type: 'bar',
         data: {
-          labels: ['CNC-01 (Rank A)', 'PRESS-04 (Rank A)', 'ROBOT-02 (Rank A)', 'CONV-07 (Rank B)', 'PACK-03 (Rank B)'],
+          labels: machineLabels,
           datasets: [{
-            label: `ดัชนีความถี่ & ต้นทุนซ่อม (${selectedYear})`,
-            data: [92, 78, 65, 54, 41].map(v => Math.round(v * factor * 10) / 10),
-            backgroundColor: ['#ec4899', '#f43f5e', '#f59e0b', '#06b6d4', '#10b981'],
+            label: selectedMonth === 'ALL' ? `รวมทั้งปี ${selectedYear} (ครั้ง)` : `เดือนที่เลือก ${selectedYear} (ครั้ง)`,
+            data: machineValues,
+            backgroundColor: ['#ec4899', '#8b5cf6', '#06b6d4', '#f59e0b', '#10b981'],
             borderRadius: 8
           }]
         },
@@ -1501,34 +1691,32 @@
       });
 
       // 4. GROUPED / STACKED BAR CHART
+      const repairSeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].repair_cost) || Array(12).fill(null);
+      const pmSeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].pm_cost) || Array(12).fill(null);
+
       chartInstances.groupedStacked = new Chart(document.getElementById('groupedStackedChart'), {
         type: 'bar',
         data: {
           labels: monthLabels,
           datasets: [
             {
-              label: 'Repair Cost (-10%)',
-              data: mfg5Data[selectedYear].repair_cost,
-              backgroundColor: '#f43f5e',
-              borderRadius: 5
+              label: 'Repair Cost (MB)',
+              data: repairSeries,
+              backgroundColor: '#f59e0b',
+              borderRadius: 6
             },
             {
-              label: 'PM Cost (-10%)',
-              data: mfg5Data[selectedYear].pm_cost,
+              label: 'PM Cost (MB)',
+              data: pmSeries,
               backgroundColor: '#3b82f6',
-              borderRadius: 5
-            },
-            {
-              label: 'Acc. Inventory (-5%)',
-              data: mfg5Data[selectedYear].inv_cost,
-              backgroundColor: '#10b981',
-              borderRadius: 5
+              borderRadius: 6
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 12 } } },
           scales: {
             x: { stacked: isStackedMode, grid: { display: false } },
             y: { stacked: isStackedMode, beginAtZero: true, grid: { color: 'rgba(255,255,255,0.07)' } }
@@ -1537,44 +1725,53 @@
       });
 
       // 5. LINE CHART
+      const mtbfASeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].mtbf_a) || Array(12).fill(null);
+      const mttrASeries = (mfg5Data[selectedYear] && mfg5Data[selectedYear].mttr_a) || Array(12).fill(null);
+
       chartInstances.lineTrend = new Chart(document.getElementById('lineTrendChart'), {
         type: 'line',
         data: {
           labels: monthLabels,
           datasets: [
             {
-              label: 'MTBF Rank A (+10%) [Hrs]',
-              data: mfg5Data[selectedYear].mtbf_a,
-              borderColor: '#06b6d4',
-              backgroundColor: 'rgba(6, 182, 212, 0.15)',
-              fill: true,
+              label: 'MTBF Rank A (Hrs)',
+              data: mtbfASeries,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.15)',
               tension: 0.35,
-              pointRadius: 4
+              fill: true,
+              yAxisID: 'y'
             },
             {
-              label: 'MTBF Rank B (+10%) [Hrs]',
-              data: mfg5Data[selectedYear].mtbf_b,
+              label: 'MTTR Rank A (Mins)',
+              data: mttrASeries,
               borderColor: '#ec4899',
-              backgroundColor: 'rgba(236, 72, 153, 0.12)',
-              fill: true,
+              backgroundColor: 'rgba(236, 72, 153, 0.15)',
               tension: 0.35,
-              pointRadius: 4
-            },
-            {
-              label: 'MTTR Rank A (-10%) [Mins]',
-              data: mfg5Data[selectedYear].mttr_a,
-              borderColor: '#f59e0b',
-              borderWidth: 2.5,
-              tension: 0.35,
-              pointRadius: 4
+              fill: false,
+              yAxisID: 'y1'
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 12 } } },
           scales: {
-            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.07)' } },
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: false,
+              grid: { color: 'rgba(255,255,255,0.07)' },
+              title: { display: true, text: 'MTBF (Hrs)', color: '#10b981' }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'MTTR (Mins)', color: '#ec4899' }
+            },
             x: { grid: { display: false } }
           }
         }
